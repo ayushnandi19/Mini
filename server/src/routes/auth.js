@@ -1,0 +1,125 @@
+const express = require('express');
+const router = express.Router();
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const db = require('../db/db');
+const { JWT_SECRET, authenticateToken } = require('../middleware/auth');
+
+// POST /api/auth/register
+router.post('/register', (req, res) => {
+    try {
+        const { email, password, name, role = 'SHOP_OWNER', shopName, phone, address } = req.body;
+
+        if (!email || !password || !name) {
+            return res.status(400).json({ error: 'Email, password, and name are required.' });
+        }
+
+        const validRoles = ['SHOP_OWNER', 'DISTRIBUTOR', 'DOCTOR', 'DELIVERY_AGENT'];
+        if (!validRoles.includes(role)) {
+            return res.status(400).json({ error: `Invalid role. Must be one of: ${validRoles.join(', ')}` });
+        }
+
+        const existing = db.prepare('SELECT user_id FROM users WHERE email = ?').get(email);
+        if (existing) {
+            return res.status(409).json({ error: 'An account with this email already exists.' });
+        }
+
+        const salt = bcrypt.genSaltSync(10);
+        const passwordHash = bcrypt.hashSync(password, salt);
+
+        const insertUser = db.prepare(`
+            INSERT INTO users (email, password_hash, name, role, shop_name, phone, address)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `);
+
+        const result = insertUser.run(email, passwordHash, name, role, shopName || null, phone || null, address || null);
+        const userId = result.lastInsertRowid;
+
+        // Create credit account for shop owners
+        if (role === 'SHOP_OWNER') {
+            db.prepare(`
+                INSERT INTO credit_accounts (shop_id, credit_score, credit_limit, credit_used)
+                VALUES (?, 750, 50000.0, 0.0)
+            `).run(userId);
+        }
+
+        const token = jwt.sign(
+            { userId, email, name, role, shopName: shopName || null },
+            JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        res.status(201).json({
+            message: 'User registered successfully',
+            token,
+            user: { userId, email, name, role, shopName }
+        });
+    } catch (err) {
+        console.error('Registration error:', err);
+        res.status(500).json({ error: 'Internal server error during registration.' });
+    }
+});
+
+// POST /api/auth/login
+router.post('/login', (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ error: 'Email and password are required.' });
+        }
+
+        const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+        if (!user) {
+            return res.status(401).json({ error: 'Invalid email or password.' });
+        }
+
+        const match = bcrypt.compareSync(password, user.password_hash);
+        if (!match) {
+            return res.status(401).json({ error: 'Invalid email or password.' });
+        }
+
+        const token = jwt.sign(
+            { userId: user.user_id, email: user.email, name: user.name, role: user.role, shopName: user.shop_name },
+            JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        res.json({
+            token,
+            user: {
+                userId: user.user_id,
+                email: user.email,
+                name: user.name,
+                role: user.role,
+                shopName: user.shop_name,
+                phone: user.phone,
+                address: user.address
+            }
+        });
+    } catch (err) {
+        console.error('Login error:', err);
+        res.status(500).json({ error: 'Internal server error during login.' });
+    }
+});
+
+// GET /api/auth/me
+router.get('/me', authenticateToken, (req, res) => {
+    const user = db.prepare(`
+        SELECT user_id, email, name, role, shop_name, phone, address, created_at 
+        FROM users WHERE user_id = ?
+    `).get(req.user.userId);
+
+    if (!user) {
+        return res.status(404).json({ error: 'User not found.' });
+    }
+
+    let credit = null;
+    if (user.role === 'SHOP_OWNER') {
+        credit = db.prepare('SELECT * FROM credit_accounts WHERE shop_id = ?').get(user.user_id);
+    }
+
+    res.json({ user, credit });
+});
+
+module.exports = router;

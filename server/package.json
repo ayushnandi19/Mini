@@ -1,0 +1,29 @@
+{
+  "name": "pharmaceutical-order-server",
+  "version": "1.0.0",
+  "description": "Team 16 Pharmaceutical Order and Batch Management System Backend",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node test/api.test.js"
+  },
+  "keywords": [
+    "pharmacy",
+    "fefo",
+    "fifo",
+    "mutex",
+    "sqlite"
+  ],
+  "author": "Team 16",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^11.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

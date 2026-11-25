@@ -1,0 +1,22 @@
+{
+  "name": "pharma-order-system",
+  "version": "1.0.0",
+  "description": "Pharmaceutical Order and Batch Management System - Team 16",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build"
+  },
+  "keywords": [
+    "pharmacy",
+    "fefo",
+    "fifo",
+    "mutex",
+    "react",
+    "node"
+  ],
+  "author": "Team 16",
+  "license": "ISC"
+}

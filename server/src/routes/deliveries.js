@@ -1,0 +1,265 @@
+const express = require('express');
+const router = express.Router();
+const db = require('../db/db');
+const { authenticateToken, requireRole } = require('../middleware/auth');
+const { globalOTPManager } = require('../engines/dsa/otpManager');
+
+// GET /api/deliveries - List deliveries (for DELIVERY_AGENT or DISTRIBUTOR)
+router.get('/', authenticateToken, (req, res) => {
+    try {
+        const query = `
+            SELECT 
+                d.delivery_id,
+                d.order_id,
+                d.status AS delivery_status,
+                d.dispatched_at,
+                d.delivered_at,
+                o.status AS order_status,
+                o.total_amount,
+                o.payment_mode,
+                u.name AS shop_owner_name,
+                u.shop_name,
+                u.phone AS shop_phone,
+                u.address AS delivery_address,
+                dp.proof_id,
+                dp.latitude,
+                dp.longitude
+            FROM deliveries d
+            JOIN orders o ON d.order_id = o.order_id
+            JOIN users u ON o.user_id = u.user_id
+            LEFT JOIN delivery_proof dp ON d.delivery_id = dp.delivery_id
+            ORDER BY d.delivery_id DESC
+        `;
+
+        const deliveries = db.prepare(query).all();
+        res.json(deliveries);
+    } catch (err) {
+        console.error('Error fetching deliveries:', err);
+        res.status(500).json({ error: 'Failed to retrieve deliveries.' });
+    }
+});
+
+// POST /api/deliveries/:orderId/start - Mark Out for Delivery
+router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
+    try {
+        const orderId = req.params.orderId;
+        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
+
+        if (!delivery) {
+            return res.status(404).json({ error: 'Delivery record not found.' });
+        }
+
+        db.prepare("UPDATE deliveries SET status = 'IN_TRANSIT' WHERE order_id = ?").run(orderId);
+        db.prepare("UPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = ?").run(orderId);
+
+        // Send SMS
+        const user = db.prepare(`
+            SELECT u.phone FROM users u 
+            JOIN orders o ON u.user_id = o.user_id 
+            WHERE o.order_id = ?
+        `).get(orderId);
+
+        if (user && user.phone) {
+            db.prepare(`
+                INSERT INTO sms_log (order_id, stage, phone, message, status)
+                VALUES (?, 'OUT_FOR_DELIVERY', ?, ?, 'SENT')
+            `).run(
+                orderId,
+                user.phone,
+                `Delivery update: Order #${orderId} is now OUT FOR DELIVERY with our agent.`
+            );
+        }
+
+        res.json({ message: 'Delivery marked OUT FOR DELIVERY.' });
+    } catch (err) {
+        console.error('Error starting delivery:', err);
+        res.status(500).json({ error: 'Failed to start delivery.' });
+    }
+});
+
+// POST /api/deliveries/:orderId/otp - Trigger delivery verification OTP
+router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
+    try {
+        const orderId = req.params.orderId;
+        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
+
+        if (!delivery) {
+            return res.status(404).json({ error: 'Delivery record not found for this order.' });
+        }
+
+        const { otp, expiresAt } = globalOTPManager.generateOTP(orderId);
+
+        // Fetch customer phone number
+        const user = db.prepare(`
+            SELECT u.phone, u.name FROM users u
+            JOIN orders o ON u.user_id = o.user_id
+            WHERE o.order_id = ?
+        `).get(orderId);
+
+        const phone = user ? user.phone : '+91 9876543210';
+
+        // Mock SMS transmission
+        db.prepare(`
+            INSERT INTO sms_log (order_id, stage, phone, message, status)
+            VALUES (?, 'OTP_GENERATED', ?, ?, 'SENT')
+        `).run(
+            orderId,
+            phone,
+            `Your secure delivery verification OTP for Order #${orderId} is: ${otp}. Valid for 10 minutes. Share this ONLY with your delivery executive.`
+        );
+
+        res.json({
+            message: 'OTP generated and transmitted via SMS to shop owner.',
+            orderId,
+            expiresAt,
+            // For viva / developer testing ease, return otp in response payload:
+            demoOtp: otp
+        });
+    } catch (err) {
+        console.error('Error generating delivery OTP:', err);
+        res.status(500).json({ error: 'Failed to generate delivery OTP.' });
+    }
+});
+
+// POST /api/deliveries/:orderId/verify - Doorstep OTP verification & Proof of Delivery
+router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
+    try {
+        const orderId = req.params.orderId;
+        const { otp, latitude = 15.3647, longitude = 75.1240, receiverName = 'Shop Staff' } = req.body;
+
+        if (!otp) {
+            return res.status(400).json({ error: 'OTP is required for doorstep verification.' });
+        }
+
+        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
+        if (!delivery) {
+            return res.status(404).json({ error: 'Delivery record not found.' });
+        }
+
+        // Verify with OTPManager (Engine E2)
+        const verifyResult = globalOTPManager.verifyOTP(orderId, otp);
+        if (!verifyResult.valid) {
+            return res.status(400).json({ error: verifyResult.reason });
+        }
+
+        // Execute ACID Dispense & Proof Transaction (Engine E3)
+        const completeDelivery = db.transaction(() => {
+            // 1. Update delivery status
+            db.prepare(`
+                UPDATE deliveries 
+                SET status = 'DELIVERED', delivered_at = CURRENT_TIMESTAMP
+                WHERE order_id = ?
+            `).run(orderId);
+
+            // 2. Insert append-only delivery proof
+            const proofRes = db.prepare(`
+                INSERT INTO delivery_proof (delivery_id, latitude, longitude, otp_confirmed, receiver_name)
+                VALUES (?, ?, ?, 1, ?)
+            `).run(delivery.delivery_id, latitude, longitude, receiverName);
+
+            // 3. Mark order as DELIVERED
+            db.prepare("UPDATE orders SET status = 'DELIVERED' WHERE order_id = ?").run(orderId);
+
+            // 4. Convert reservations to permanent stock deduction (DISPENSE)
+            const reservations = db.prepare(`
+                SELECT r.reservation_id, r.batch_id, r.quantity, b.batch_no
+                FROM reservations r
+                JOIN order_items oi ON r.item_id = oi.item_id
+                JOIN batches b ON r.batch_id = b.batch_id
+                WHERE oi.order_id = ? AND r.status = 'ACTIVE'
+            `).all(orderId);
+
+            const deductStock = db.prepare(`
+                UPDATE batches 
+                SET qty_on_hand = qty_on_hand - ?,
+                    qty_reserved = qty_reserved - ?
+                WHERE batch_id = ?
+            `);
+
+            const insertLedger = db.prepare(`
+                INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes)
+                VALUES (?, ?, ?, 'DISPENSE', ?, (SELECT qty_on_hand FROM batches WHERE batch_id = ?), ?)
+            `);
+
+            for (const r of reservations) {
+                deductStock.run(r.quantity, r.quantity, r.batch_id);
+                insertLedger.run(
+                    r.batch_id,
+                    orderId,
+                    req.user.userId,
+                    -r.quantity,
+                    r.batch_id,
+                    `Final stock dispensed upon verified OTP delivery for Order #${orderId}`
+                );
+            }
+
+            db.prepare("UPDATE reservations SET status = 'DISPENSED' WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)").run(orderId);
+
+            // Send Delivered SMS
+            const user = db.prepare(`
+                SELECT u.phone FROM users u 
+                JOIN orders o ON u.user_id = o.user_id 
+                WHERE o.order_id = ?
+            `).get(orderId);
+
+            if (user && user.phone) {
+                db.prepare(`
+                    INSERT INTO sms_log (order_id, stage, phone, message, status)
+                    VALUES (?, 'DELIVERED', ?, ?, 'SENT')
+                `).run(
+                    orderId,
+                    user.phone,
+                    `Order #${orderId} has been successfully delivered and verified with OTP. Thank you for ordering!`
+                );
+            }
+
+            return proofRes.lastInsertRowid;
+        });
+
+        const proofId = completeDelivery();
+
+        res.json({
+            message: 'OTP verified successfully. Order marked DELIVERED and stock dispensed.',
+            orderId,
+            proofId,
+            status: 'DELIVERED'
+        });
+    } catch (err) {
+        console.error('Error verifying delivery OTP:', err);
+        res.status(500).json({ error: 'Failed to verify OTP and complete delivery.' });
+    }
+});
+
+// GET /api/deliveries/:orderId/route - Navigation and Shop Coordinates
+router.get('/:orderId/route', authenticateToken, (req, res) => {
+    try {
+        const orderId = req.params.orderId;
+        const order = db.prepare(`
+            SELECT o.order_id, u.shop_name, u.phone, u.address
+            FROM orders o
+            JOIN users u ON o.user_id = u.user_id
+            WHERE o.order_id = ?
+        `).get(orderId);
+
+        if (!order) {
+            return res.status(404).json({ error: 'Order not found.' });
+        }
+
+        // Mock Hubli route coordinates
+        res.json({
+            orderId,
+            shopName: order.shop_name,
+            address: order.address,
+            phone: order.phone,
+            origin: { lat: 15.3647, lng: 75.1240, label: 'Medix Central Warehouse, Gokul Road' },
+            destination: { lat: 15.3512, lng: 75.1384, label: order.shop_name || order.address },
+            distanceKm: '4.8 km',
+            estimatedTimeMin: '14 mins'
+        });
+    } catch (err) {
+        console.error('Error getting delivery route:', err);
+        res.status(500).json({ error: 'Failed to retrieve delivery route.' });
+    }
+});
+
+module.exports = router;
