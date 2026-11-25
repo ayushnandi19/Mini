@@ -1,0 +1,4514 @@
+[
+  {
+    "name": "HELIX TIMEX",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PA-232405",
+        "expiry_date": "2029-02-28",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "LEUKO CREP-10CM 10*10CM",
+    "unit_price": 112.03,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24AS047",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 3
+      }
+    ]
+  },
+  {
+    "name": "TLISMI MOTI 10'S",
+    "unit_price": 64.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-21",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 278
+      }
+    ]
+  },
+  {
+    "name": "AMOXYCLAV-375MG TAB 10*10'S",
+    "unit_price": 64.0,
+    "category": "Tablets",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "MFL0352",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 144
+      }
+    ]
+  },
+  {
+    "name": "C-ONE 1000MG[CEFTRIAXONE] 20*1GM",
+    "unit_price": 18.09,
+    "category": "Antibiotics & Rx",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "ZJL0819",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 310
+      }
+    ]
+  },
+  {
+    "name": "C-ONE SB 1.5GM INJ EACH",
+    "unit_price": 27.5,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "ZJL0771",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "ZJL0778",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 284
+      }
+    ]
+  },
+  {
+    "name": "DICLOFAM 3ML INJ 3ML*100",
+    "unit_price": 2.25,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "AHL0151",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 750
+      }
+    ]
+  },
+  {
+    "name": "HYDROCORT-100 INJ EACH",
+    "unit_price": 17.1,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "AQK0050",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "AQL0163",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 7
+      },
+      {
+        "batch_no": "AQL0184",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 125
+      }
+    ]
+  },
+  {
+    "name": "MEGAMOX-CV 625 TAB 10'S 12*10'S",
+    "unit_price": 52.92,
+    "category": "Tablets",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "MRK0445",
+        "expiry_date": "2026-08-31",
+        "qty_on_hand": 151
+      }
+    ]
+  },
+  {
+    "name": "RZOLE-DSR CAP 10*10'S",
+    "unit_price": 17.0,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ICK0107",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "ICL0153",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 106
+      },
+      {
+        "batch_no": "ICL0160",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "TRUSTYL-BR SYP-60ML 60ML",
+    "unit_price": 15.66,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "HMK0114",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 4
+      }
+    ]
+  },
+  {
+    "name": "SURGICREPE-6CM EACH",
+    "unit_price": 25.0,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "613",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 2
+      }
+    ]
+  },
+  {
+    "name": "SURGICREPE-8CM EACH",
+    "unit_price": 32.0,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "613",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 12
+      }
+    ]
+  },
+  {
+    "name": "PINKOO GRIPE WATER 135ML",
+    "unit_price": 34.96,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "MA0024J",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 6
+      }
+    ]
+  },
+  {
+    "name": "AGINAL-5MG TAB 60*15'S",
+    "unit_price": 9.4,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "2408000976",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 169
+      }
+    ]
+  },
+  {
+    "name": "AGINAL-AT TAB 30*15's",
+    "unit_price": 19.1,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "2513000028",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "CIPROWIN-500 TAB 30*10",
+    "unit_price": 21.56,
+    "category": "Tablets",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "2513000062",
+        "expiry_date": "2028-06-30",
+        "qty_on_hand": 22
+      }
+    ]
+  },
+  {
+    "name": "CIPROWIN-TZ 250 10*10'S",
+    "unit_price": 18.6,
+    "category": "Antibiotics & Rx",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "2508000836",
+        "expiry_date": "2028-06-30",
+        "qty_on_hand": 18
+      }
+    ]
+  },
+  {
+    "name": "CIPROWIN-TZ 500 20*10's",
+    "unit_price": 27.85,
+    "category": "Antibiotics & Rx",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "SHV-81",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 8
+      }
+    ]
+  },
+  {
+    "name": "MEGACLAV PEN 1'S",
+    "unit_price": 0.01,
+    "category": "Antibiotics & Rx",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "SHV-83",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 33
+      }
+    ]
+  },
+  {
+    "name": "MONORIN 150 MG 25*30'",
+    "unit_price": 16.75,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BR6731003",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 152
+      }
+    ]
+  },
+  {
+    "name": "MONORIN 300MG 20*10",
+    "unit_price": 11.25,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BR4732008",
+        "expiry_date": "2026-08-31",
+        "qty_on_hand": 6
+      },
+      {
+        "batch_no": "BR6732001",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 14
+      }
+    ]
+  },
+  {
+    "name": "O D CAPS 30-15's",
+    "unit_price": 28.15,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "2508000900",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 3
+      },
+      {
+        "batch_no": "251300313",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 117
+      },
+      {
+        "batch_no": "2508001051",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 300
+      }
+    ]
+  },
+  {
+    "name": "PENTAB DSR CAP 20*10'S",
+    "unit_price": 27.6,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "EV5232021",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 9
+      },
+      {
+        "batch_no": "EV6232001",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 162
+      }
+    ]
+  },
+  {
+    "name": "PENTAB-20 25*15's",
+    "unit_price": 17.5,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "EV5007006",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 56
+      }
+    ]
+  },
+  {
+    "name": "PENTAB-40 25*15's",
+    "unit_price": 28.7,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "EV5008027",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 7
+      },
+      {
+        "batch_no": "EV5008033",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 5
+      }
+    ]
+  },
+  {
+    "name": "PENTAB-D 25*15's",
+    "unit_price": 30.8,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "EV5021008",
+        "expiry_date": "2027-03-31",
+        "qty_on_hand": 17
+      },
+      {
+        "batch_no": "EV5021018",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 302
+      }
+    ]
+  },
+  {
+    "name": "ALKE",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-112",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ALCID MPS SYP MINT 170ML 170 ML",
+    "unit_price": 20.14,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "NAL26014RH",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 80
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC AMP 1 ML 1*50",
+    "unit_price": 2.8,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ALD25020SR",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 10
+      },
+      {
+        "batch_no": "ALD25025SR",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 1035
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC COLD & FLU TAB 20*10'S",
+    "unit_price": 14.53,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ADT25052SB",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 771
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC TH-TAB 10*10'S",
+    "unit_price": 49.72,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24441757",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 6
+      },
+      {
+        "batch_no": "25440163",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 94
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC-MR TAB 20*10S",
+    "unit_price": 20.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMT25012PK",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 309
+      },
+      {
+        "batch_no": "AMT26013PK",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 960
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC-P ALU/ALU TAB 20*10'S",
+    "unit_price": 12.88,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AGT26002SL",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 611
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC-P JAR PACK 80*15S",
+    "unit_price": 10.25,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25970020",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 141
+      },
+      {
+        "batch_no": "261E0041",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 1280
+      }
+    ]
+  },
+  {
+    "name": "ALDIGESIC-SP TAB 20*10'S",
+    "unit_price": 17.6,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AST25263PK",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 404
+      }
+    ]
+  },
+  {
+    "name": "ALKOF COFGELS 15*10'S",
+    "unit_price": 16.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ALFE175D",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 190
+      }
+    ]
+  },
+  {
+    "name": "ALKOF JUNIOR COUG-60ML 60ML",
+    "unit_price": 12.05,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25230229",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ALKOF SYRUP 100ML 100ML",
+    "unit_price": 13.26,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24230187",
+        "expiry_date": "2026-08-31",
+        "qty_on_hand": 28
+      },
+      {
+        "batch_no": "25230076",
+        "expiry_date": "2027-03-31",
+        "qty_on_hand": 126
+      }
+    ]
+  },
+  {
+    "name": "ALKOF SYRUP 60 ML 60 ML",
+    "unit_price": 8.47,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25230114",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 94
+      }
+    ]
+  },
+  {
+    "name": "ALKOF [O]-100 ML 100ML",
+    "unit_price": 14.12,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25281964",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 13
+      },
+      {
+        "batch_no": "AOMS26005S",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 288
+      }
+    ]
+  },
+  {
+    "name": "ALKOF [O]-60ML 60ML",
+    "unit_price": 9.12,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AOGS25005S",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 226
+      }
+    ]
+  },
+  {
+    "name": "ALKOF-DX SYP 100ML",
+    "unit_price": 15.99,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25281800",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 58
+      }
+    ]
+  },
+  {
+    "name": "ALKOF-LS EXP 100ML",
+    "unit_price": 17.51,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25840139",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 49
+      },
+      {
+        "batch_no": "26840047",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 144
+      }
+    ]
+  },
+  {
+    "name": "ALMEFKEM SPAS TAB 20*10'S",
+    "unit_price": 9.85,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AIT25034PK",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 267
+      }
+    ]
+  },
+  {
+    "name": "ALMOX 125 TAB 15'S 20*15'S",
+    "unit_price": 16.94,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25281603",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 93
+      }
+    ]
+  },
+  {
+    "name": "ALMOX 250 DT NEW-20*15S 20*15'S",
+    "unit_price": 31.68,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25860314",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 90
+      }
+    ]
+  },
+  {
+    "name": "ALMOX 500MG CAP 15S 15's",
+    "unit_price": 33.26,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25281268",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 259
+      }
+    ]
+  },
+  {
+    "name": "ALMOX PLUS-500 CAP 20*10S",
+    "unit_price": 35.0,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-176",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 80
+      }
+    ]
+  },
+  {
+    "name": "ALMOX-250 CAP 15'S 20*15'S",
+    "unit_price": 17.36,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25280693",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 206
+      }
+    ]
+  },
+  {
+    "name": "ALMOX-CV- 625 TAB 20*6'S",
+    "unit_price": 32.97,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25281629",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 24
+      },
+      {
+        "batch_no": "26860158",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 99
+      }
+    ]
+  },
+  {
+    "name": "ALMOX-CV625 TAB 10*10's",
+    "unit_price": 48.5,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25442901",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 68
+      }
+    ]
+  },
+  {
+    "name": "ALSCAB LOTION 100ML",
+    "unit_price": 27.31,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AAN25006NP",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 103
+      }
+    ]
+  },
+  {
+    "name": "ALSCAB[PERMETHRIN SOAP] 75GM",
+    "unit_price": 24.48,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "APS25020ED",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 162
+      }
+    ]
+  },
+  {
+    "name": "AMIJECT-250 INJ 8*2ML",
+    "unit_price": 16.38,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "AMJ24026SR",
+        "expiry_date": "2026-10-31",
+        "qty_on_hand": 445
+      }
+    ]
+  },
+  {
+    "name": "AMIJECT-500 INJ 8*2ML",
+    "unit_price": 16.08,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "AJT25017SR",
+        "expiry_date": "2027-03-31",
+        "qty_on_hand": 792
+      }
+    ]
+  },
+  {
+    "name": "ASSAULT NOVO TAB 20*10'S",
+    "unit_price": 18.69,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "6A58",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "AZIKEM-100 SUS 30ML",
+    "unit_price": 25.3,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25490833",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 59
+      }
+    ]
+  },
+  {
+    "name": "AZIKEM-200SUS 30ML",
+    "unit_price": 38.31,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25490766",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "25490840",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 8
+      },
+      {
+        "batch_no": "25491356",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "AZIKEM-250 TAB 10*6S",
+    "unit_price": 26.12,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26440071",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 200
+      }
+    ]
+  },
+  {
+    "name": "AZIKEM-500 TAB 10*3's",
+    "unit_price": 22.44,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25442186",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 959
+      }
+    ]
+  },
+  {
+    "name": "BEECEEKEM-100ML SYP 100ML",
+    "unit_price": 19.47,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BEE25006CJ",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 33
+      },
+      {
+        "batch_no": "BEE26001CJ",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 72
+      }
+    ]
+  },
+  {
+    "name": "BREALEVO DUO RESPULES 2.5ML*5",
+    "unit_price": 35.55,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "2649001H",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 36
+      }
+    ]
+  },
+  {
+    "name": "CLEAR SKIN CREAM 24*15GM",
+    "unit_price": 14.4,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CES25003ED",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 198
+      }
+    ]
+  },
+  {
+    "name": "DERMIKEM KT 5 CREAM 25*15GM",
+    "unit_price": 12.6,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DK001G",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 195
+      }
+    ]
+  },
+  {
+    "name": "DERMIKEM-OC CREM 49*15GM",
+    "unit_price": 13.52,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DP098F",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 70
+      },
+      {
+        "batch_no": "DP006G",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 640
+      }
+    ]
+  },
+  {
+    "name": "DICLOKEM AQ INJ 100*1ML",
+    "unit_price": 2.75,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "NL31425018",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 2165
+      }
+    ]
+  },
+  {
+    "name": "DICLOKEM PLUS TAB 20*10'S",
+    "unit_price": 5.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DLPT25001S",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 310
+      }
+    ]
+  },
+  {
+    "name": "FLEXIB SUS-60ML 60ML",
+    "unit_price": 12.18,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "FLBS25005S",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 133
+      }
+    ]
+  },
+  {
+    "name": "HYCORT INJ 100 MG VIAL",
+    "unit_price": 16.02,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "A26DP008",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 85
+      },
+      {
+        "batch_no": "A26DP051",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 250
+      }
+    ]
+  },
+  {
+    "name": "KETOKEM CT SOAP 75GM",
+    "unit_price": 33.36,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "KCS25042ED",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 11
+      },
+      {
+        "batch_no": "KCS25095ED",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 120
+      }
+    ]
+  },
+  {
+    "name": "KETOKEM SHAMPOO 8*110ML",
+    "unit_price": 56.58,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N26010",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 89
+      },
+      {
+        "batch_no": "N26025",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 144
+      }
+    ]
+  },
+  {
+    "name": "KETOKEM-SOAP 12*75GM",
+    "unit_price": 35.05,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "KKS26089ED",
+        "expiry_date": "2029-02-28",
+        "qty_on_hand": 109
+      },
+      {
+        "batch_no": "NKS26018ED",
+        "expiry_date": "2029-04-30",
+        "qty_on_hand": 240
+      }
+    ]
+  },
+  {
+    "name": "L-HIST MONT SYP 30ML",
+    "unit_price": 19.14,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "P2CUY018",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 62
+      }
+    ]
+  },
+  {
+    "name": "L-HIST MONT TAB 15S 20*15'S",
+    "unit_price": 19.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25860070",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 95
+      },
+      {
+        "batch_no": "26860367",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 160
+      },
+      {
+        "batch_no": "26860362",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 160
+      }
+    ]
+  },
+  {
+    "name": "L-HIST SYP-60ML 60ML",
+    "unit_price": 20.23,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "LHS24007ED",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 82
+      }
+    ]
+  },
+  {
+    "name": "L-HIST TAB 20*15's",
+    "unit_price": 8.14,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "LHT25071RH",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 243
+      }
+    ]
+  },
+  {
+    "name": "L-HIST TOTAL + TAB 10*20",
+    "unit_price": 14.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "LTP24016ED",
+        "expiry_date": "2026-06-30",
+        "qty_on_hand": 7
+      }
+    ]
+  },
+  {
+    "name": "LAXIKEM PLUS SUS 170ML",
+    "unit_price": 31.06,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "NLPS26012S",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 10
+      }
+    ]
+  },
+  {
+    "name": "LAXIKEM SYP 170ML",
+    "unit_price": 25.39,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "NLX25003CJ",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "NLX25014CJ",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 69
+      }
+    ]
+  },
+  {
+    "name": "LOVOLKEM-500 TAB 10*10'S",
+    "unit_price": 30.58,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25440851",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 25
+      }
+    ]
+  },
+  {
+    "name": "MUPIVATE OINT-5GM 20*3G",
+    "unit_price": 23.36,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "126016",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 90
+      }
+    ]
+  },
+  {
+    "name": "NORFLOKEM-400 TAB 30*10'S",
+    "unit_price": 18.48,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "NRFT25026S",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 54
+      },
+      {
+        "batch_no": "NRFT26001S",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 60
+      }
+    ]
+  },
+  {
+    "name": "NORFLOKEM-TZ TAB 20*10'S",
+    "unit_price": 23.23,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "NMT25004SR",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 18
+      },
+      {
+        "batch_no": "NMT25040SR",
+        "expiry_date": "2028-08-31",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "OFLOKEM E/E DROPS 25*10ML",
+    "unit_price": 7.92,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "OED25010ES",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 16
+      },
+      {
+        "batch_no": "OED26006ES",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 125
+      }
+    ]
+  },
+  {
+    "name": "OFLOKEM IV 100ML",
+    "unit_price": 16.43,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25442716",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "25443170",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 200
+      },
+      {
+        "batch_no": "26440222",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "OFLOKEM SUSPN 30ML 30ML",
+    "unit_price": 11.47,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "OLL24003RH",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 70
+      }
+    ]
+  },
+  {
+    "name": "OFLOKEM-D E/E DROPS 25*10ML",
+    "unit_price": 9.11,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ODD25076ES",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 3
+      },
+      {
+        "batch_no": "ODD26013ES",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 25
+      },
+      {
+        "batch_no": "ODD26030ES",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 125
+      }
+    ]
+  },
+  {
+    "name": "OFLOKEM-OZ+ SUS 30ML",
+    "unit_price": 13.35,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "OFL26005RH",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 74
+      }
+    ]
+  },
+  {
+    "name": "OMEE 20 MG CAP S/ST 20*20's",
+    "unit_price": 19.95,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26860638",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 2734
+      }
+    ]
+  },
+  {
+    "name": "OMEE D CAP-20S 20*20'S",
+    "unit_price": 23.75,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26840034",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 390
+      },
+      {
+        "batch_no": "26860336",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 1080
+      }
+    ]
+  },
+  {
+    "name": "OMEE-G POWDER[JEERA] 48*5GM",
+    "unit_price": 196.08,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "OMJ25007TP",
+        "expiry_date": "2027-03-31",
+        "qty_on_hand": 2
+      }
+    ]
+  },
+  {
+    "name": "OMEE-G POWDER[LEMON] 48*5gm",
+    "unit_price": 196.08,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "OMP25019CP",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 25
+      }
+    ]
+  },
+  {
+    "name": "OMEE-G POWDER[ORANGE] 48*5GM",
+    "unit_price": 196.08,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "OME25003TP",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 19
+      }
+    ]
+  },
+  {
+    "name": "OROGARD SG GEL 20*10GM",
+    "unit_price": 19.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "O24004",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 29
+      }
+    ]
+  },
+  {
+    "name": "ORS ALKEM 21.8GM 21.8GM",
+    "unit_price": 4.54,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ORP26046HV",
+        "expiry_date": "2029-03-31",
+        "qty_on_hand": 532
+      }
+    ]
+  },
+  {
+    "name": "ORS APPLE LIQUID 200ML 200ML",
+    "unit_price": 10.75,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ANA5125",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 1126
+      }
+    ]
+  },
+  {
+    "name": "ORS ORANGE LIQUID 200ML 200ML",
+    "unit_price": 10.75,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ANO5127",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 121
+      }
+    ]
+  },
+  {
+    "name": "P40-DSR CAP 20*10'S",
+    "unit_price": 17.47,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PDC26016PK",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 260
+      }
+    ]
+  },
+  {
+    "name": "PERMETRON LOTION 50ML",
+    "unit_price": 23.14,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PL2602ED",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 63
+      },
+      {
+        "batch_no": "PL260TED",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 144
+      }
+    ]
+  },
+  {
+    "name": "PICTUM 4.5GM INJ EACH",
+    "unit_price": 65.25,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "PTM25001PT",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "PTM26002PT",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 60
+      },
+      {
+        "batch_no": "PTM26001PT",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 36
+      }
+    ]
+  },
+  {
+    "name": "PLAYGARD COMBO PACH 10'S 1*10'S",
+    "unit_price": 2.48,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PGD24026AB",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 34
+      }
+    ]
+  },
+  {
+    "name": "PLAYGARD CONDOMS[ICE MINT] 48*3'S",
+    "unit_price": 11.44,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PGM24004AE",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 3
+      }
+    ]
+  },
+  {
+    "name": "PLAYGARD MORE PLAY[STRAWBERRY 48*3'S",
+    "unit_price": 11.94,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DN250737",
+        "expiry_date": "2028-06-30",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "PLAYGARD MOREPLAY[BUTTERSCO 48*3'S",
+    "unit_price": 11.31,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DN241018",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 4
+      }
+    ]
+  },
+  {
+    "name": "PLAYGARD MOREPLAY[CHOCOLATE] 1*3",
+    "unit_price": 11.94,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DN250528",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 188
+      }
+    ]
+  },
+  {
+    "name": "PLAYGARD MOREPLAY[ORANGE] 60*3'S",
+    "unit_price": 11.94,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PGD25096AB",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 710
+      }
+    ]
+  },
+  {
+    "name": "POWERFLAM AMP 3ML",
+    "unit_price": 2.27,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "L495026",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 670
+      },
+      {
+        "batch_no": "L495028",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 2000
+      }
+    ]
+  },
+  {
+    "name": "POWERFLAM MR TAB 25*10's",
+    "unit_price": 12.92,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PMT26027PK",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 83
+      },
+      {
+        "batch_no": "PMT26044PK",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 1200
+      }
+    ]
+  },
+  {
+    "name": "PREGAKEM KIT MONO 40*1'S",
+    "unit_price": 9.97,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PKK25020FP",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 129
+      },
+      {
+        "batch_no": "PKK26002FP",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 640
+      }
+    ]
+  },
+  {
+    "name": "PYRAKEM IV-100 100ML",
+    "unit_price": 18.47,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25441927",
+        "expiry_date": "2026-10-31",
+        "qty_on_hand": 11
+      },
+      {
+        "batch_no": "25443064",
+        "expiry_date": "2027-01-31",
+        "qty_on_hand": 17
+      },
+      {
+        "batch_no": "25444597",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 29
+      },
+      {
+        "batch_no": "26440290",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 200
+      }
+    ]
+  },
+  {
+    "name": "QMAX 200 MG TAB 1*10",
+    "unit_price": 8.98,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "QMX26001TR",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 221
+      }
+    ]
+  },
+  {
+    "name": "QMAX-200MG ALU/ALU 20*10'S",
+    "unit_price": 11.47,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "QMXT23024S",
+        "expiry_date": "2026-10-31",
+        "qty_on_hand": 7
+      },
+      {
+        "batch_no": "QMXT24025S",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 24
+      },
+      {
+        "batch_no": "QMXT25013S",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 125
+      }
+    ]
+  },
+  {
+    "name": "SUMO GEL -15GM 20*15GM",
+    "unit_price": 13.65,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SB002F",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 59
+      }
+    ]
+  },
+  {
+    "name": "SUMO HOT GEL 20*30GM",
+    "unit_price": 22.3,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SO010E",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 139
+      }
+    ]
+  },
+  {
+    "name": "SUMO PAIN OIL 50ML",
+    "unit_price": 35.2,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPO25058KB",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 96
+      }
+    ]
+  },
+  {
+    "name": "SUMO SPRAY-35GM 35GM",
+    "unit_price": 51.62,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SMP25036SD",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "AMP26002SD",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 138
+      }
+    ]
+  },
+  {
+    "name": "SUMO SPRAY-55GM 55GM",
+    "unit_price": 60.12,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SOP25025SD",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 75
+      }
+    ]
+  },
+  {
+    "name": "SUMO+PAIN RELIEF 15GM GEL 15GM*20",
+    "unit_price": 14.28,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SD006G",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 180
+      }
+    ]
+  },
+  {
+    "name": "SUMO+PAIN RELIEF GEL 30GM",
+    "unit_price": 19.21,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SD185F",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 200
+      }
+    ]
+  },
+  {
+    "name": "VPLEX CAP 20*10'S",
+    "unit_price": 17.34,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VPX25020MK",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 21
+      },
+      {
+        "batch_no": "VPX26004MK",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 260
+      }
+    ]
+  },
+  {
+    "name": "VPLEX SUS-200ML 200ML",
+    "unit_price": 28.07,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VPS26030ES",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "ALLTECH",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-418",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ALLTOUCH COLD CAP 50*10'S",
+    "unit_price": 2.8,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "C50213",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "L-TOPAR CAP 50*10'S",
+    "unit_price": 2.2,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "C50230",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 758
+      }
+    ]
+  },
+  {
+    "name": "ALPA",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-425",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ALPA C P M 30ML",
+    "unit_price": 11.15,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VL6069",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 191
+      }
+    ]
+  },
+  {
+    "name": "ALPA DEXA 30ML 30ML",
+    "unit_price": 27.25,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VL4204",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "VL4247",
+        "expiry_date": "2026-11-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "VL6088",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "VL6100",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 300
+      }
+    ]
+  },
+  {
+    "name": "ALPA MET 30ML 30ML",
+    "unit_price": 12.61,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VL4177",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "VL5282",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 68
+      }
+    ]
+  },
+  {
+    "name": "ALPA-B12 INJ 30ML",
+    "unit_price": 18.06,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "VL4125",
+        "expiry_date": "2026-05-31",
+        "qty_on_hand": 6
+      },
+      {
+        "batch_no": "VL4207",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "VL5241",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 3
+      },
+      {
+        "batch_no": "VL6007",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 9
+      },
+      {
+        "batch_no": "VL6040",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 129
+      }
+    ]
+  },
+  {
+    "name": "ALPA-OXY-30ML INJ 30ML",
+    "unit_price": 22.44,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "VL5233",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "ALPALIDE PLUS TAB 20*10'S",
+    "unit_price": 3.64,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "TV4072",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 75
+      }
+    ]
+  },
+  {
+    "name": "ALPALIDE TAB 50*10'S",
+    "unit_price": 1.54,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "TV4069",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 200
+      }
+    ]
+  },
+  {
+    "name": "ALPAPLEX 30ML 30ML",
+    "unit_price": 12.98,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VL4242",
+        "expiry_date": "2026-05-31",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "VL6112",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 221
+      }
+    ]
+  },
+  {
+    "name": "DICLOVERON AMP 100*3ML",
+    "unit_price": 1.87,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26A0107A",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 140
+      }
+    ]
+  },
+  {
+    "name": "DICLOVERON PLUS TAB [G ] 40*10'S",
+    "unit_price": 4.12,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "TV4133",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 134
+      }
+    ]
+  },
+  {
+    "name": "GENTAMYCIN 30ML ALPA 30ML",
+    "unit_price": 32.8,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "VL5127",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "VL5273",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "VL6045",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 9
+      },
+      {
+        "batch_no": "VL6078",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 289
+      }
+    ]
+  },
+  {
+    "name": "INSULATED HOT POT ZOMATA EACH",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-474",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 4
+      }
+    ]
+  },
+  {
+    "name": "MEDERGAN-30ML INJ 10*30ML",
+    "unit_price": 14.79,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "VL5184",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "VL5284",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 50
+      }
+    ]
+  },
+  {
+    "name": "PAZEMOL-30ML INJ 10*30ML",
+    "unit_price": 17.36,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "VL5212",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 60
+      }
+    ]
+  },
+  {
+    "name": "RANIVIN-30ML INJ 10*30ML",
+    "unit_price": 12.56,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "VL5217",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 54
+      }
+    ]
+  },
+  {
+    "name": "AMBITECH",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-486",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "AMB COMMODE CHAIR FIBER HANDL 1S",
+    "unit_price": 750.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-487",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 2
+      }
+    ]
+  },
+  {
+    "name": "AMB MS WALIKNG STICK TRIPOD EACH",
+    "unit_price": 230.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-489",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "APEX HEALT",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-493",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "COMPOUND BENZION 100ML 12*100ML",
+    "unit_price": 15.83,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "TB-04",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 89
+      }
+    ]
+  },
+  {
+    "name": "IODINE TINCHAR 12*100ML",
+    "unit_price": 30.83,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "IT-34",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 67
+      }
+    ]
+  },
+  {
+    "name": "AQUA",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-507",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "AQUA PAM INJ 5*20ML",
+    "unit_price": 20.9,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "PAM9243",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "PAM9337",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 25
+      }
+    ]
+  },
+  {
+    "name": "ASKON",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-514",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "BARAGON TAB 20*10'S",
+    "unit_price": 3.1,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BG-2502",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 90
+      }
+    ]
+  },
+  {
+    "name": "B S N",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-519",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "CUTICELL CLASSIC 10S 10*10'S",
+    "unit_price": 60.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25CL060",
+        "expiry_date": "2029-11-30",
+        "qty_on_hand": 59
+      }
+    ]
+  },
+  {
+    "name": "CUTICELL CLASSIC 2S NEW 10*10CM",
+    "unit_price": 24.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25CL042",
+        "expiry_date": "2029-07-31",
+        "qty_on_hand": 63
+      },
+      {
+        "batch_no": "25CL061",
+        "expiry_date": "2029-11-30",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "CUTICELL CLASSIC 5S 10*5'S",
+    "unit_price": 36.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25CL048",
+        "expiry_date": "2029-09-30",
+        "qty_on_hand": 17
+      }
+    ]
+  },
+  {
+    "name": "LEUKO CREPE-15CM 10*15CM",
+    "unit_price": 133.38,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24AS069",
+        "expiry_date": "2029-05-31",
+        "qty_on_hand": 5
+      }
+    ]
+  },
+  {
+    "name": "LEUKOPLAST BMB 2.5CM 12*2.5CM",
+    "unit_price": 47.36,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25A142",
+        "expiry_date": "2029-06-30",
+        "qty_on_hand": 203
+      }
+    ]
+  },
+  {
+    "name": "LEUKOPLAST BMB 5CM 6*5CM",
+    "unit_price": 105.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "23A099",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 20
+      }
+    ]
+  },
+  {
+    "name": "B-TEX",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-536",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "B-TEX OINT 14G",
+    "unit_price": 17.55,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "B025C23",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 1393
+      },
+      {
+        "batch_no": "BO09T25",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 141
+      }
+    ]
+  },
+  {
+    "name": "B/BRAUN",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-543",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "INTROCAN- W 24G I.V UNIT",
+    "unit_price": 52.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "23E08G8392",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 30
+      },
+      {
+        "batch_no": "241130G8911",
+        "expiry_date": "2029-08-31",
+        "qty_on_hand": 22
+      },
+      {
+        "batch_no": "24K03G8392",
+        "expiry_date": "2029-09-30",
+        "qty_on_hand": 69
+      },
+      {
+        "batch_no": "24K27G8392",
+        "expiry_date": "2029-09-30",
+        "qty_on_hand": 200
+      },
+      {
+        "batch_no": "24M03G8911",
+        "expiry_date": "2029-01-31",
+        "qty_on_hand": 400
+      }
+    ]
+  },
+  {
+    "name": "VASOFIX-20G EACH",
+    "unit_price": 42.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24K28G8345",
+        "expiry_date": "2029-09-30",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "25G15G8381",
+        "expiry_date": "2030-02-28",
+        "qty_on_hand": 194
+      }
+    ]
+  },
+  {
+    "name": "VASOFIX-22 EACH",
+    "unit_price": 39.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "23E22G8381",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 12
+      },
+      {
+        "batch_no": "24D29G8251",
+        "expiry_date": "2029-04-30",
+        "qty_on_hand": 400
+      }
+    ]
+  },
+  {
+    "name": "B/D",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-566",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "BD 1ML GLIDE U-100 100*1ML",
+    "unit_price": 7.48,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "4135053",
+        "expiry_date": "2029-06-30",
+        "qty_on_hand": 400
+      }
+    ]
+  },
+  {
+    "name": "BD 1ML SYRINGE U-40 100*1ML",
+    "unit_price": 8.9,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5191146",
+        "expiry_date": "2030-07-31",
+        "qty_on_hand": 490
+      }
+    ]
+  },
+  {
+    "name": "BDF",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-573",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "HANSAPLAST ELASTIC 50'S. 50'S",
+    "unit_price": 53.58,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "52620811EM",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 94
+      }
+    ]
+  },
+  {
+    "name": "HANSAPLAST-CREP-6 6CM",
+    "unit_price": 74.07,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "55124511NN",
+        "expiry_date": "2030-11-30",
+        "qty_on_hand": 23
+      }
+    ]
+  },
+  {
+    "name": "HANSAPLAST-CREP-8CM 8CM",
+    "unit_price": 90.02,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "55164711NN",
+        "expiry_date": "2030-11-30",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "HANSAPLAST-SPOTS 250",
+    "unit_price": 161.9,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "550541110M",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 22
+      }
+    ]
+  },
+  {
+    "name": "HANSAPLASTER[L] 100'S",
+    "unit_price": 126.1,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "60761311RM",
+        "expiry_date": "2029-01-31",
+        "qty_on_hand": 135
+      }
+    ]
+  },
+  {
+    "name": "LEUKO CREPE 6CM 6CM",
+    "unit_price": 79.2,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24AS005",
+        "expiry_date": "2029-04-30",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "25AS001",
+        "expiry_date": "2030-05-31",
+        "qty_on_hand": 30
+      },
+      {
+        "batch_no": "25NL018",
+        "expiry_date": "2030-06-30",
+        "qty_on_hand": 10
+      }
+    ]
+  },
+  {
+    "name": "LEUKO CREPE 8CM 8CM",
+    "unit_price": 87.0,
+    "category": "Surgicals & Dressings",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24NL007",
+        "expiry_date": "2029-05-31",
+        "qty_on_hand": 35
+      }
+    ]
+  },
+  {
+    "name": "LEUKOPLAST BMB 10CM 3*10MT",
+    "unit_price": 232.67,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24A134",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 3
+      },
+      {
+        "batch_no": "25A206",
+        "expiry_date": "2029-09-30",
+        "qty_on_hand": 72
+      }
+    ]
+  },
+  {
+    "name": "LION BELLADONNA PLASTER 1*200'S",
+    "unit_price": 6.75,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "34026311LM",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "54014511LM",
+        "expiry_date": "2029-08-31",
+        "qty_on_hand": 710
+      }
+    ]
+  },
+  {
+    "name": "RAPIDUR 10CM*2.7M 12*10CM",
+    "unit_price": 57.48,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25H052",
+        "expiry_date": "2030-06-30",
+        "qty_on_hand": 78
+      }
+    ]
+  },
+  {
+    "name": "RAPIDUR 15CM*2.7M 12*15CM",
+    "unit_price": 85.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25H100",
+        "expiry_date": "2030-11-30",
+        "qty_on_hand": 120
+      }
+    ]
+  },
+  {
+    "name": "BENTLEY",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-605",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ACTION COLD TAB 25*10'S",
+    "unit_price": 8.32,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ACI02AJA",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 2967
+      }
+    ]
+  },
+  {
+    "name": "BEST-AID[SPOT]DRESSING 100'S",
+    "unit_price": 1.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BRO1",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 10
+      }
+    ]
+  },
+  {
+    "name": "ICIN DICLO TAB 30*10's",
+    "unit_price": 6.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PDGB106",
+        "expiry_date": "2026-08-31",
+        "qty_on_hand": 17
+      }
+    ]
+  },
+  {
+    "name": "MUCOCID TAB 20*10'S",
+    "unit_price": 5.4,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AC107AEA",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "ACI17AEA",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 1850
+      }
+    ]
+  },
+  {
+    "name": "BIO",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-618",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE 25GM 24*20GM",
+    "unit_price": 23.1,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25014",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 285
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE 50GM 12*40GM",
+    "unit_price": 40.32,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25007",
+        "expiry_date": "2028-08-31",
+        "qty_on_hand": 352
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE LOTION 3*100ML",
+    "unit_price": 50.4,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BML2517A",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 163
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE POMADE 8GM 50*8gm",
+    "unit_price": 5.46,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25002PG",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 19
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE POMAD[YELLOW] 12*40GM",
+    "unit_price": 46.2,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BP23001Y",
+        "expiry_date": "2026-08-31",
+        "qty_on_hand": 842
+      },
+      {
+        "batch_no": "B2504Y",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 9
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE+8GM 50*8gm",
+    "unit_price": 5.46,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25007",
+        "expiry_date": "2028-08-31",
+        "qty_on_hand": 3744
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE-400GM 400GM",
+    "unit_price": 168.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "23006",
+        "expiry_date": "2026-08-31",
+        "qty_on_hand": 5
+      }
+    ]
+  },
+  {
+    "name": "DR.PHENYLE 4.5LT 4.5LT",
+    "unit_price": 357.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26013",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "26085",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 8
+      }
+    ]
+  },
+  {
+    "name": "DR.PHENYLE-200ML 36*200ML",
+    "unit_price": 28.98,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26033",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 33
+      }
+    ]
+  },
+  {
+    "name": "DR.PHENYLE-450ML 20*450ML",
+    "unit_price": 44.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "26094",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 103
+      }
+    ]
+  },
+  {
+    "name": "TT BV TETVAC 120*0.5ML",
+    "unit_price": 7.7,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "25TTA011",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 50
+      }
+    ]
+  },
+  {
+    "name": "BIOCHEM",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-654",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "BIOCOF MINT 100ML 100ML",
+    "unit_price": 20.12,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA252854",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 193
+      }
+    ]
+  },
+  {
+    "name": "BIOCOF MINT 60ML 60ML",
+    "unit_price": 13.82,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA251104",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 11
+      },
+      {
+        "batch_no": "SPA252875",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 345
+      }
+    ]
+  },
+  {
+    "name": "BIOCOF-BR 60ML 60ML",
+    "unit_price": 14.32,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA252838",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 281
+      }
+    ]
+  },
+  {
+    "name": "BIOCOF-BR SYP 100ML",
+    "unit_price": 17.81,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA252197",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 91
+      },
+      {
+        "batch_no": "SPA252910",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 144
+      }
+    ]
+  },
+  {
+    "name": "BIODINE 125GM 125GM",
+    "unit_price": 66.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "534",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 15
+      }
+    ]
+  },
+  {
+    "name": "BIOTRAL ORS 4.2GM 60*4.2GM",
+    "unit_price": 1.65,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPV240031",
+        "expiry_date": "2026-05-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "SPV250007",
+        "expiry_date": "2027-01-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "SPV250013",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "SPV250042",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 108
+      }
+    ]
+  },
+  {
+    "name": "BONACORT-1ML INJ 1ML",
+    "unit_price": 14.65,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "SPB250160",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 108
+      }
+    ]
+  },
+  {
+    "name": "CALAGY LOTION-100ML 25*100ML",
+    "unit_price": 15.4,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA251436",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "SPA253009",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 63
+      }
+    ]
+  },
+  {
+    "name": "DEFAC-6[DEFLAZACORT]TAB 10*10'S",
+    "unit_price": 13.39,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA251806",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 9
+      }
+    ]
+  },
+  {
+    "name": "GLIMP M2 SR TAB 20-10'S",
+    "unit_price": 13.95,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPA241671",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 20
+      }
+    ]
+  },
+  {
+    "name": "ONDIRON INJ 10ML 10ML",
+    "unit_price": 8.5,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "SPB240233",
+        "expiry_date": "2026-11-30",
+        "qty_on_hand": 10
+      }
+    ]
+  },
+  {
+    "name": "PROTIPROT MALT 400GM",
+    "unit_price": 65.95,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SPI250008",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 35
+      }
+    ]
+  },
+  {
+    "name": "BIOPHARM",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-699",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "BIOLINE PLUS[GREEN] 24*25GM",
+    "unit_price": 31.92,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "BP25003G",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 15
+      },
+      {
+        "batch_no": "BP25004G",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 141
+      }
+    ]
+  },
+  {
+    "name": "BIOZEN",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-706",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "CLOBETOL-GM 30*10gm",
+    "unit_price": 4.6,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5D32",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 272
+      }
+    ]
+  },
+  {
+    "name": "BSN",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-711",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "IV CANNULA FIXATOR BSN 1*100'S",
+    "unit_price": 5.65,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "24AL012",
+        "expiry_date": "2028-08-31",
+        "qty_on_hand": 977
+      }
+    ]
+  },
+  {
+    "name": "BULLFORD",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-716",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ENOCIN-B 500 TAB 10*10'S",
+    "unit_price": 31.5,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "0228",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 169
+      }
+    ]
+  },
+  {
+    "name": "LOMOLEN TAB 100*10'S",
+    "unit_price": 0.71,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "IGT0466",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 188
+      }
+    ]
+  },
+  {
+    "name": "CADILA",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-723",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ACENEXT 100MG TAB 20*10's",
+    "unit_price": 5.55,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JKAA25004",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "JKAA26003",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "ACENEXT-MR TAB 10*10'S",
+    "unit_price": 12.3,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PI24026",
+        "expiry_date": "2026-05-31",
+        "qty_on_hand": 69
+      },
+      {
+        "batch_no": "PI26019",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 188
+      }
+    ]
+  },
+  {
+    "name": "ACENEXT-P ALU/ALU 20*10'S",
+    "unit_price": 8.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SP240906",
+        "expiry_date": "2026-05-31",
+        "qty_on_hand": 7
+      },
+      {
+        "batch_no": "SP250904",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 11
+      }
+    ]
+  },
+  {
+    "name": "ACENEXT-P TAB 30*10's",
+    "unit_price": 6.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PI26005",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "PI26032",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 300
+      }
+    ]
+  },
+  {
+    "name": "ACENEXT-SP TAB 20*10'S",
+    "unit_price": 13.55,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "P125041",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 601
+      }
+    ]
+  },
+  {
+    "name": "ACILOC 150 TAB 1*30'S",
+    "unit_price": 33.11,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5SE0625",
+        "expiry_date": "2028-05-31",
+        "qty_on_hand": 61
+      }
+    ]
+  },
+  {
+    "name": "ADD APP 200ML 200ML",
+    "unit_price": 26.65,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JKAE26003",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 141
+      }
+    ]
+  },
+  {
+    "name": "ADD APP PLUS SYP 200ML",
+    "unit_price": 26.15,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "DD25020",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "SS26010",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 33
+      }
+    ]
+  },
+  {
+    "name": "ADD APP-TAB 50*10'S",
+    "unit_price": 2.82,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JKJY24001",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "JKJY25003",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 2
+      }
+    ]
+  },
+  {
+    "name": "ANZILUM 0.5MG TAB 50*15'S",
+    "unit_price": 8.07,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PB26011",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 1315
+      }
+    ]
+  },
+  {
+    "name": "DEMISONE TAB 100*10's",
+    "unit_price": 1.24,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JKBH24165",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 21
+      },
+      {
+        "batch_no": "JKBH25085",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 9
+      },
+      {
+        "batch_no": "JKBH26013",
+        "expiry_date": "2029-01-31",
+        "qty_on_hand": 23
+      },
+      {
+        "batch_no": "JKBH26060",
+        "expiry_date": "2029-03-31",
+        "qty_on_hand": 3145
+      }
+    ]
+  },
+  {
+    "name": "DEXASONE 2ML EACH",
+    "unit_price": 5.05,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "IN26008",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 2800
+      }
+    ]
+  },
+  {
+    "name": "DP GESIC TAB (JAR) 100*10'S",
+    "unit_price": 5.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SP241562",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 8
+      }
+    ]
+  },
+  {
+    "name": "DP GESIC PAIN OIL 6*50ML",
+    "unit_price": 46.65,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ID26004",
+        "expiry_date": "2031-01-31",
+        "qty_on_hand": 64
+      }
+    ]
+  },
+  {
+    "name": "DP GESIC SPRAY 50GM 50GM",
+    "unit_price": 51.63,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "PA25008",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 26
+      }
+    ]
+  },
+  {
+    "name": "DP GESIC TAB 20*10'S",
+    "unit_price": 4.85,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SP251022",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 26
+      }
+    ]
+  },
+  {
+    "name": "EEECAD-400CAP 20*10's",
+    "unit_price": 25.3,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JSKB26003",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 82
+      }
+    ]
+  },
+  {
+    "name": "GENVOL PLUS CAP 35*10's",
+    "unit_price": 12.0,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JSHY25020",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 97
+      }
+    ]
+  },
+  {
+    "name": "ITRADILA 100MG-10S 10*10'S",
+    "unit_price": 33.6,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "IG24124",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 10
+      }
+    ]
+  },
+  {
+    "name": "ITRADILA 200 CAP-10S 10*10'S",
+    "unit_price": 54.15,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "IG25123",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 25
+      }
+    ]
+  },
+  {
+    "name": "LULIDILA ONT 10GM 12*10GM",
+    "unit_price": 18.25,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "C24044",
+        "expiry_date": "2026-10-31",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "LULIDILA ONT 20GM 12*20GM",
+    "unit_price": 32.25,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "C25041",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 14
+      }
+    ]
+  },
+  {
+    "name": "LULIDILA ONT 30GM 30GM",
+    "unit_price": 46.5,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "C25042",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 12
+      }
+    ]
+  },
+  {
+    "name": "PENTALOC IV INJ 1",
+    "unit_price": 9.1,
+    "category": "Injections",
+    "prescription_required": 1,
+    "batches": [
+      {
+        "batch_no": "AV25098",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 54
+      },
+      {
+        "batch_no": "AV25122",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 600
+      }
+    ]
+  },
+  {
+    "name": "SKIN SHINE CREAM 30*15gm",
+    "unit_price": 37.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "E25880",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 788
+      },
+      {
+        "batch_no": "E26256",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 540
+      }
+    ]
+  },
+  {
+    "name": "SKIN SHINE SOAP 12*75GM",
+    "unit_price": 26.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "EA25395",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 97
+      }
+    ]
+  },
+  {
+    "name": "SKINSHINE CREAM-30GM 30GM",
+    "unit_price": 45.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "E25264",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 8
+      },
+      {
+        "batch_no": "E25539",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 247
+      }
+    ]
+  },
+  {
+    "name": "SKINSHINE FACEWASH(STRAWBERRY EACH",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-815",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 2
+      }
+    ]
+  },
+  {
+    "name": "VISTAGRA 100MG TAB 30*4'S",
+    "unit_price": 7.7,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "JKGT25002",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 150
+      },
+      {
+        "batch_no": "JKGT25003",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 330
+      }
+    ]
+  },
+  {
+    "name": "VOLICAD GEL-30GM 20*30GM",
+    "unit_price": 15.15,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SP24075",
+        "expiry_date": "2026-10-31",
+        "qty_on_hand": 1
+      }
+    ]
+  },
+  {
+    "name": "CENTURY",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-825",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "CYCLOCEN TAB[DICYCLOMINE] 50*10'S",
+    "unit_price": 2.7,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CY25A12",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 10
+      }
+    ]
+  },
+  {
+    "name": "P-SOLONE 10MG TAB 60*10'S",
+    "unit_price": 5.42,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "P1025A06",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 39
+      }
+    ]
+  },
+  {
+    "name": "CINTU",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-832",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "HAPPY DIWALI {2024} SWEET BOX",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-833",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 121
+      }
+    ]
+  },
+  {
+    "name": "STRAWBERRY 1",
+    "unit_price": 73.6,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-835",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 147
+      }
+    ]
+  },
+  {
+    "name": "CIPLA",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-839",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "ALGICHEW TAB 10*10'S",
+    "unit_price": 38.7,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "ATT01AEA",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 12
+      }
+    ]
+  },
+  {
+    "name": "AMLIP 5 TAB 50*10",
+    "unit_price": 5.91,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "4C10950",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "6C10054",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 173
+      }
+    ]
+  },
+  {
+    "name": "AMLIP AT TAB 20*10",
+    "unit_price": 8.16,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "4C10857",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 86
+      },
+      {
+        "batch_no": "6C10143",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 60
+      }
+    ]
+  },
+  {
+    "name": "AZICIP-250 TAB 20*6'S",
+    "unit_price": 32.23,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "4070078",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "5C11381",
+        "expiry_date": "2028-09-30",
+        "qty_on_hand": 200
+      }
+    ]
+  },
+  {
+    "name": "BENDEX SUSP 10ML 10ML",
+    "unit_price": 10.67,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "GSL60012",
+        "expiry_date": "2028-12-31",
+        "qty_on_hand": 130
+      }
+    ]
+  },
+  {
+    "name": "BENDEX-400 TAB EACH",
+    "unit_price": 3.11,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMQ08AGA",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 125
+      }
+    ]
+  },
+  {
+    "name": "BURNHEAL 15GM",
+    "unit_price": 21.63,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5Q631",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 46
+      }
+    ]
+  },
+  {
+    "name": "CEFIX 100 TAB 20*10'S",
+    "unit_price": 23.92,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "TAAC4007A",
+        "expiry_date": "2026-06-30",
+        "qty_on_hand": 95
+      },
+      {
+        "batch_no": "TAAC5005A",
+        "expiry_date": "2027-01-31",
+        "qty_on_hand": 61
+      }
+    ]
+  },
+  {
+    "name": "CEFIX 200 TAB 20*10'S",
+    "unit_price": 29.0,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CPC25076",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 177
+      }
+    ]
+  },
+  {
+    "name": "CEFIX-O TAB 10*10'S",
+    "unit_price": 51.77,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CPC24049",
+        "expiry_date": "2026-11-30",
+        "qty_on_hand": 9
+      },
+      {
+        "batch_no": "CPC26015",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 20
+      }
+    ]
+  },
+  {
+    "name": "CHESTON COLD SYRUP 60ML",
+    "unit_price": 17.3,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "GSL40337",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "GSL40400",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "M250405",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "GSL40402",
+        "expiry_date": "2026-04-30",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "M250617",
+        "expiry_date": "2027-03-31",
+        "qty_on_hand": 30
+      },
+      {
+        "batch_no": "M250711",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "M251631",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 185
+      }
+    ]
+  },
+  {
+    "name": "CHESTON COLD TAB-[BRON] 25*10'S",
+    "unit_price": 15.05,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "GST50623",
+        "expiry_date": "2027-09-30",
+        "qty_on_hand": 245
+      },
+      {
+        "batch_no": "GST60036",
+        "expiry_date": "2027-12-31",
+        "qty_on_hand": 750
+      }
+    ]
+  },
+  {
+    "name": "CHESTON COLD TAB-[W] 25*10's",
+    "unit_price": 16.87,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CND26097",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 86
+      },
+      {
+        "batch_no": "GST60149",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 750
+      }
+    ]
+  },
+  {
+    "name": "CHESTON COLD TOTAL TAB 10'S",
+    "unit_price": 35.73,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "M250865",
+        "expiry_date": "2027-05-31",
+        "qty_on_hand": 11
+      },
+      {
+        "batch_no": "M251037",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 200
+      }
+    ]
+  },
+  {
+    "name": "CIPCAL 500MG TAB 20*15's",
+    "unit_price": 15.42,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMQ677AJA",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 4
+      },
+      {
+        "batch_no": "AMQ1079AJA",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 296
+      }
+    ]
+  },
+  {
+    "name": "CIPCAL D3 SOFTGELS CAP 20*4'S",
+    "unit_price": 19.12,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "S2421086",
+        "expiry_date": "2026-11-30",
+        "qty_on_hand": 5
+      }
+    ]
+  },
+  {
+    "name": "CIPLADINE OINT 20GM EACH",
+    "unit_price": 26.66,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N0250239",
+        "expiry_date": "2027-02-28",
+        "qty_on_hand": 20
+      },
+      {
+        "batch_no": "CHO50160",
+        "expiry_date": "2027-08-31",
+        "qty_on_hand": 422
+      }
+    ]
+  },
+  {
+    "name": "CIPLADINE OINTMENT 10GM 10GM",
+    "unit_price": 18.24,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N0250997",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 254
+      }
+    ]
+  },
+  {
+    "name": "CIPLADINE POWDER 10GM",
+    "unit_price": 19.53,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N0250888",
+        "expiry_date": "2028-10-31",
+        "qty_on_hand": 445
+      }
+    ]
+  },
+  {
+    "name": "CIPLADINESOLUTION 100ML EACH",
+    "unit_price": 30.8,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N0251056",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 23
+      },
+      {
+        "batch_no": "N0251054",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "CIPZEN-D TAB 30*10's",
+    "unit_price": 15.12,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "G7245020",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 66
+      },
+      {
+        "batch_no": "G7246008",
+        "expiry_date": "2028-01-31",
+        "qty_on_hand": 150
+      },
+      {
+        "batch_no": "G7246011",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 30
+      }
+    ]
+  },
+  {
+    "name": "CIPZOX TAB 50*6's",
+    "unit_price": 10.88,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CPL24E75",
+        "expiry_date": "2026-11-30",
+        "qty_on_hand": 2
+      },
+      {
+        "batch_no": "AMQ31BCA",
+        "expiry_date": "2027-03-31",
+        "qty_on_hand": 138
+      }
+    ]
+  },
+  {
+    "name": "CLEARWAX EAR DROPS 10ML",
+    "unit_price": 23.39,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N26V9017",
+        "expiry_date": "2028-02-28",
+        "qty_on_hand": 147
+      }
+    ]
+  },
+  {
+    "name": "CLOCIP B CREAM 10GM",
+    "unit_price": 18.52,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "N0250662",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 61
+      }
+    ]
+  },
+  {
+    "name": "CLOCIP DUSTIN POWDER-100GM 100GM",
+    "unit_price": 61.54,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "KC26007",
+        "expiry_date": "2029-01-31",
+        "qty_on_hand": 96
+      }
+    ]
+  },
+  {
+    "name": "CLOCIP+KS 100GM POWDER 100GM",
+    "unit_price": 59.25,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "KC24502",
+        "expiry_date": "2027-07-31",
+        "qty_on_hand": 12
+      }
+    ]
+  },
+  {
+    "name": "CLOCIP+KS-75GM POWDER 75GM",
+    "unit_price": 43.95,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "B0149",
+        "expiry_date": "2028-03-31",
+        "qty_on_hand": 12
+      }
+    ]
+  },
+  {
+    "name": "COF-Q DX TAB 10'S",
+    "unit_price": 4.92,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMQ45AUA",
+        "expiry_date": "2026-09-30",
+        "qty_on_hand": 19
+      }
+    ]
+  },
+  {
+    "name": "COFSILS COUGH DROPS JAR EACH",
+    "unit_price": 93.97,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "CA2602203",
+        "expiry_date": "2027-06-30",
+        "qty_on_hand": 46
+      }
+    ]
+  },
+  {
+    "name": "COFSILS ORANGE JAR30+3 30+3",
+    "unit_price": 524.34,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "6M60085",
+        "expiry_date": "2029-02-28",
+        "qty_on_hand": 17
+      }
+    ]
+  },
+  {
+    "name": "EASI BREATH SOFTGEL CA[P 20*10'S",
+    "unit_price": 16.88,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMQ20BBA",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 137
+      }
+    ]
+  },
+  {
+    "name": "EASYLAX L SOLUTION 100ML 100ML",
+    "unit_price": 65.91,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "EAL25001",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 60
+      }
+    ]
+  },
+  {
+    "name": "EMIN TAB 50*10'S",
+    "unit_price": 4.54,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "GC955008",
+        "expiry_date": "2028-07-31",
+        "qty_on_hand": 216
+      }
+    ]
+  },
+  {
+    "name": "ES-OMECIP DSR CAP 10*10'S",
+    "unit_price": 18.0,
+    "category": "Capsules",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "G6035011",
+        "expiry_date": "2026-11-30",
+        "qty_on_hand": 15
+      }
+    ]
+  },
+  {
+    "name": "ETOZOX-60 TAB 10*10'S",
+    "unit_price": 21.32,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMQ23AFA",
+        "expiry_date": "2027-11-30",
+        "qty_on_hand": 87
+      }
+    ]
+  },
+  {
+    "name": "ETOZOX-90 TAB 10*10'S",
+    "unit_price": 28.58,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "AMQ30ASA",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 168
+      }
+    ]
+  },
+  {
+    "name": "FERICIP-XT SUSP 150ML",
+    "unit_price": 43.56,
+    "category": "Syrups & Suspensions",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "FNR24006",
+        "expiry_date": "2026-06-30",
+        "qty_on_hand": 5
+      }
+    ]
+  },
+  {
+    "name": "FERICIP-XT TAB 3*10'S",
+    "unit_price": 32.45,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "GF014042",
+        "expiry_date": "2026-07-31",
+        "qty_on_hand": 3
+      },
+      {
+        "batch_no": "GF014058",
+        "expiry_date": "2026-10-31",
+        "qty_on_hand": 15
+      },
+      {
+        "batch_no": "FTA25006",
+        "expiry_date": "2026-12-31",
+        "qty_on_hand": 177
+      }
+    ]
+  },
+  {
+    "name": "FLUKA-150 TAB 1'S",
+    "unit_price": 5.46,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5S30035",
+        "expiry_date": "2028-06-30",
+        "qty_on_hand": 1
+      },
+      {
+        "batch_no": "5C11520",
+        "expiry_date": "2028-11-30",
+        "qty_on_hand": 241
+      },
+      {
+        "batch_no": "FQ0226005",
+        "expiry_date": "2029-03-31",
+        "qty_on_hand": 1500
+      }
+    ]
+  },
+  {
+    "name": "FOURDERM 10GM 10GM",
+    "unit_price": 18.99,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "51088",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 71
+      }
+    ]
+  },
+  {
+    "name": "FOURDERM 5GM 5GM",
+    "unit_price": 11.62,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5Q350",
+        "expiry_date": "2027-04-30",
+        "qty_on_hand": 210
+      }
+    ]
+  },
+  {
+    "name": "HIPRESS 25MG TAB[ATENELON] 10'S",
+    "unit_price": 4.67,
+    "category": "Tablets",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "5BA0518",
+        "expiry_date": "2027-01-31",
+        "qty_on_hand": 15
+      },
+      {
+        "batch_no": "6BA0993",
+        "expiry_date": "2028-04-30",
+        "qty_on_hand": 100
+      }
+    ]
+  },
+  {
+    "name": "Print HEALTH QRCODE on BILL & Earn | MARG ERP NANO Rs.5550 | Click Photo & Import Bill | Call 7259566959,8618325364",
+    "unit_price": 35.0,
+    "category": "General Healthcare",
+    "prescription_required": 0,
+    "batches": [
+      {
+        "batch_no": "SHV-1082",
+        "expiry_date": "2027-10-31",
+        "qty_on_hand": 30
+      }
+    ]
+  }
+]

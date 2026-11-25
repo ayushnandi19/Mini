@@ -95,16 +95,16 @@ async function runTests() {
         assert(medsRes.data.length >= 8);
         console.log(`✅ Fetched medicine catalog: ${medsRes.data.length} medicines available.`);
 
-        // Test 6: Place an Order (Dolo 650)
-        const dolo = medsRes.data.find(m => m.name.includes('Dolo'));
+        // Test 6: Place an Order with Real Marg ERP Medicine
+        const testMed = medsRes.data.find(m => m.available_stock >= 20) || medsRes.data[0];
         const orderRes = await makeRequest('POST', '/api/orders', {
-            items: [{ medicineId: dolo.medicine_id, quantity: 25 }],
+            items: [{ medicineId: testMed.medicine_id, quantity: 5 }],
             paymentMode: 'CASH'
         }, shopToken);
 
         assert.strictEqual(orderRes.status, 201);
         const newOrderId = orderRes.data.order.orderId;
-        console.log(`✅ Order #${newOrderId} placed successfully through FIFO Queue & Mutex Lock.`);
+        console.log(`✅ Order #${newOrderId} placed successfully for '${testMed.name}' through FIFO Queue & Mutex Lock.`);
 
         // Test 7: Distributor Packs Order
         const packRes = await makeRequest('PATCH', `/api/orders/${newOrderId}/status`, { action: 'PACK' }, distToken);
