@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node src/db/seed.js",
+    "db:view": "node src/db/viewDb.js",
     "test": "node test/api.test.js"
   },
   "keywords": [
