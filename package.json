@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "description": "Pharmaceutical Order and Batch Management System - Team 16",
   "scripts": {
-    "server": "npm --prefix server run dev",
+    "dev": "node dev.js",
+    "start": "node dev.js",
+    "server": "node --watch server/src/server.js",
     "client": "npm --prefix client run dev",
-    "seed": "npm --prefix server run seed",
-    "db:view": "npm --prefix server run db:view",
-    "test": "npm --prefix server test",
+    "seed": "node server/src/db/seed.js",
+    "db:view": "node server/src/db/viewDb.js",
+    "test": "node server/test/api.test.js",
     "build": "npm --prefix client run build"
   },
   "keywords": [
