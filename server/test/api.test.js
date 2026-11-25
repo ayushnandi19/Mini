@@ -82,10 +82,17 @@ async function runTests() {
         console.log('✅ Shop Owner login passed.');
 
         const distLogin = await makeRequest('POST', '/api/auth/login', { email: 'distributor@medix.com', password: 'password123' });
+        assert.strictEqual(distLogin.status, 200);
         const distToken = distLogin.data.token;
         console.log('✅ Distributor login passed.');
 
+        const docLogin = await makeRequest('POST', '/api/auth/login', { email: 'doctor@apollo.com', password: 'password123' });
+        assert.strictEqual(docLogin.status, 200);
+        const docToken = docLogin.data.token;
+        console.log('✅ Doctor login passed.');
+
         const delLogin = await makeRequest('POST', '/api/auth/login', { email: 'delivery@express.com', password: 'password123' });
+        assert.strictEqual(delLogin.status, 200);
         const delToken = delLogin.data.token;
         console.log('✅ Delivery Agent login passed.');
 
@@ -95,7 +102,59 @@ async function runTests() {
         assert(medsRes.data.length >= 8);
         console.log(`✅ Fetched medicine catalog: ${medsRes.data.length} medicines available.`);
 
-        // Test 6: Place an Order with Real Marg ERP Medicine
+        // Test 6: Create New Medicine (POST /api/medicines)
+        console.log('\n--- 3. Testing Distributor Inventory & Mutex APIs ---');
+        const createMedRes = await makeRequest('POST', '/api/medicines', {
+            name: 'Ibuprofen 400mg Film-Coated',
+            generic_name: 'Ibuprofen',
+            category: 'NSAID',
+            unit_price: 38.50,
+            reorder_level: 60,
+            prescription_required: 0,
+            description: 'Anti-inflammatory and analgesic for pain relief.'
+        }, distToken);
+        assert.strictEqual(createMedRes.status, 201);
+        const createdMedId = createMedRes.data.medicineId;
+        console.log(`✅ POST /api/medicines: Created medicine ID #${createdMedId} (${createMedRes.data.medicine.name}).`);
+
+        // Test 7: Add Batch to Medicine (POST /api/inventory/batches)
+        const addBatchRes = await makeRequest('POST', '/api/inventory/batches', {
+            medicine_id: createdMedId,
+            batch_no: 'IBU-2027-T1',
+            expiry_date: '2027-08-30',
+            quantity: 150
+        }, distToken);
+        assert.strictEqual(addBatchRes.status, 201);
+        const createdBatchId = addBatchRes.data.batchId;
+        console.log(`✅ POST /api/inventory/batches: Added batch #${createdBatchId} (IBU-2027-T1) with 150 units.`);
+
+        // Test 8: Restock Batch with Mutex Lock (PUT /api/inventory/batches/:id)
+        const restockRes = await makeRequest('PUT', `/api/inventory/batches/${createdBatchId}`, {
+            quantity: 50,
+            notes: 'Restock test under Mutex Lock'
+        }, distToken);
+        assert.strictEqual(restockRes.status, 200);
+        assert.strictEqual(restockRes.data.batch.qty_on_hand, 200);
+        console.log(`✅ PUT /api/inventory/batches/${createdBatchId}: Restocked by +50 units (New on-hand: ${restockRes.data.batch.qty_on_hand}) under Mutex Lock.`);
+
+        // Test 9: Doctor Prescription Workflow (GET /api/prescriptions and PUT /api/prescriptions/:id/verify)
+        console.log('\n--- 4. Testing Doctor Verification Screen Workflow ---');
+        const rxListRes = await makeRequest('GET', '/api/prescriptions', null, docToken);
+        assert.strictEqual(rxListRes.status, 200);
+        const pendingRx = rxListRes.data.find(r => r.prescription_status === 'PENDING');
+        assert(pendingRx, 'There should be a seeded pending prescription for verification');
+        console.log(`✅ GET /api/prescriptions: Retrieved ${rxListRes.data.length} prescriptions. Found pending Rx #${pendingRx.prescription_id} for Order #${pendingRx.order_id}.`);
+
+        const verifyRxRes = await makeRequest('PUT', `/api/prescriptions/${pendingRx.prescription_id}/verify`, {
+            status: 'VERIFIED',
+            notes: 'Clinically approved by Doctor Dr. Manjunath'
+        }, docToken);
+        assert.strictEqual(verifyRxRes.status, 200);
+        assert.strictEqual(verifyRxRes.data.status, 'VERIFIED');
+        console.log(`✅ PUT /api/prescriptions/${pendingRx.prescription_id}/verify: Prescription successfully APPROVED.`);
+
+        // Test 10: Place an Order with Real Medicine
+        console.log('\n--- 5. Testing Order Lifecycle & Concurrency ---');
         const testMed = medsRes.data.find(m => m.available_stock >= 20) || medsRes.data[0];
         const orderRes = await makeRequest('POST', '/api/orders', {
             items: [{ medicineId: testMed.medicine_id, quantity: 5 }],
@@ -106,23 +165,23 @@ async function runTests() {
         const newOrderId = orderRes.data.order.orderId;
         console.log(`✅ Order #${newOrderId} placed successfully for '${testMed.name}' through FIFO Queue & Mutex Lock.`);
 
-        // Test 7: Distributor Packs Order
+        // Test 11: Distributor Packs Order
         const packRes = await makeRequest('PATCH', `/api/orders/${newOrderId}/status`, { action: 'PACK' }, distToken);
         assert.strictEqual(packRes.status, 200);
         console.log(`✅ Order #${newOrderId} status transitioned to PACKED.`);
 
-        // Test 8: Distributor Dispatches Order
+        // Test 12: Distributor Dispatches Order
         const dispatchRes = await makeRequest('PATCH', `/api/orders/${newOrderId}/status`, { action: 'DISPATCH' }, distToken);
         assert.strictEqual(dispatchRes.status, 200);
         console.log(`✅ Order #${newOrderId} dispatched and delivery assigned.`);
 
-        // Test 9: Delivery Agent Triggers OTP
+        // Test 13: Delivery Agent Triggers OTP
         const otpRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/otp`, null, delToken);
         assert.strictEqual(otpRes.status, 200);
         const demoOtp = otpRes.data.demoOtp;
         console.log(`✅ Delivery OTP generated and SMS sent: ${demoOtp}`);
 
-        // Test 10: Delivery Agent Verifies OTP & Completes Delivery
+        // Test 14: Delivery Agent Verifies OTP & Completes Delivery
         const verifyRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/verify`, {
             otp: demoOtp,
             latitude: 15.3647,

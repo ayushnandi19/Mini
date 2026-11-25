@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db/db');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 
 // GET /api/medicines - Catalog with live stock breakdown & batch insights
 router.get('/', (req, res) => {
@@ -71,6 +71,62 @@ router.get('/:id', (req, res) => {
     } catch (err) {
         console.error('Error fetching medicine details:', err);
         res.status(500).json({ error: 'Failed to retrieve medicine details.' });
+    }
+});
+
+// POST /api/medicines - Create new medicine master record (E1 + E3 DBMS)
+router.post('/', authenticateToken, requireRole('DISTRIBUTOR'), (req, res) => {
+    try {
+        const { 
+            name, 
+            generic_name, 
+            category = 'General', 
+            unit_price, 
+            reorder_level = 50, 
+            prescription_required = 0, 
+            description 
+        } = req.body;
+
+        if (!name || unit_price === undefined || unit_price === null) {
+            return res.status(400).json({ error: 'Medicine name and unit_price are required.' });
+        }
+
+        const price = Number(unit_price);
+        if (isNaN(price) || price <= 0) {
+            return res.status(400).json({ error: 'Unit price must be a positive number.' });
+        }
+
+        const insert = db.prepare(`
+            INSERT INTO medicines (name, generic_name, category, unit_price, reorder_level, prescription_required, description)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `);
+
+        const result = insert.run(
+            name.trim(),
+            generic_name ? generic_name.trim() : null,
+            category.trim(),
+            price,
+            Number(reorder_level) || 50,
+            prescription_required ? 1 : 0,
+            description ? description.trim() : null
+        );
+
+        res.status(201).json({
+            message: 'Medicine created successfully.',
+            medicineId: result.lastInsertRowid,
+            medicine: {
+                medicine_id: result.lastInsertRowid,
+                name: name.trim(),
+                generic_name: generic_name ? generic_name.trim() : null,
+                category: category.trim(),
+                unit_price: price,
+                reorder_level: Number(reorder_level) || 50,
+                prescription_required: prescription_required ? 1 : 0
+            }
+        });
+    } catch (err) {
+        console.error('Error creating medicine:', err);
+        res.status(500).json({ error: 'Failed to create medicine.' });
     }
 });
 
