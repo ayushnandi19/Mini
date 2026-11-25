@@ -1,12 +1,12 @@
 import React from 'react';
-import { Pill, ShoppingCart, User, LogOut, Package, Truck, Stethoscope, Layers } from 'lucide-react';
+import { Pill, ShoppingCart, User, LogOut, Package, Truck, Stethoscope, Layers, ClipboardList } from 'lucide-react';
 
 export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCount, openCart }) {
     if (!user) return null;
 
     const roleBadges = {
         SHOP_OWNER: { label: 'Shop Owner (Retailer)', color: 'badge-primary' },
-        DISTRIBUTOR: { label: 'Distributor (Admin)', color: 'badge-warning' },
+        DISTRIBUTOR: { label: 'Distributor (Warehouse Admin)', color: 'badge-warning' },
         DOCTOR: { label: 'Registered Doctor', color: 'badge-success' },
         DELIVERY_AGENT: { label: 'Delivery Executive', color: 'badge-secondary' }
     };
@@ -16,7 +16,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
     return (
         <header className="navbar">
             <div className="nav-container">
-                <div className="brand" onClick={() => setActiveTab('catalog')}>
+                <div className="brand" onClick={() => setActiveTab(user.role === 'DISTRIBUTOR' ? 'distributor-inventory' : user.role === 'DOCTOR' ? 'doctor' : 'catalog')} style={{ cursor: 'pointer' }}>
                     <Pill size={26} />
                     <span>PharmaOrder <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#64748b' }}>Team 16</span></span>
                 </div>
@@ -61,10 +61,16 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                     {user.role === 'DISTRIBUTOR' && (
                         <>
                             <button 
-                                className={`btn ${activeTab === 'distributor' ? 'btn-primary' : 'btn-outline'} btn-sm`}
-                                onClick={() => setActiveTab('distributor')}
+                                className={`btn ${activeTab === 'distributor-inventory' || activeTab === 'distributor' ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                                onClick={() => setActiveTab('distributor-inventory')}
                             >
-                                <Layers size={16} /> Inventory & Orders
+                                <Layers size={16} /> Inventory (/distributor/inventory)
+                            </button>
+                            <button 
+                                className={`btn ${activeTab === 'distributor-orders' ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                                onClick={() => setActiveTab('distributor-orders')}
+                            >
+                                <Package size={16} /> Orders Queue (/distributor/orders)
                             </button>
                         </>
                     )}
@@ -75,7 +81,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                                 className={`btn ${activeTab === 'doctor' ? 'btn-primary' : 'btn-outline'} btn-sm`}
                                 onClick={() => setActiveTab('doctor')}
                             >
-                                <Stethoscope size={16} /> Prescriptions
+                                <Stethoscope size={16} /> Prescriptions (/doctor/prescriptions)
                             </button>
                         </>
                     )}

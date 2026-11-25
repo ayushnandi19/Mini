@@ -15,10 +15,12 @@ const medicineRoutes = require('./routes/medicines');
 const orderRoutes = require('./routes/orders');
 const deliveryRoutes = require('./routes/deliveries');
 const distributorRoutes = require('./routes/distributor');
+const inventoryRoutes = require('./routes/inventory');
 const prescriptionRoutes = require('./routes/prescriptions');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/medicines', medicineRoutes);
+app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/deliveries', deliveryRoutes);
 app.use('/api/distributor', distributorRoutes);

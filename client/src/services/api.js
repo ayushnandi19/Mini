@@ -61,6 +61,12 @@ export const api = {
         return request(`/medicines?${params.toString()}`);
     },
     getMedicineById: (id) => request(`/medicines/${id}`),
+    createMedicine: (payload) => request('/medicines', { method: 'POST', body: JSON.stringify(payload) }),
+
+    // Inventory & Batches
+    getInventory: () => request('/inventory'),
+    restockBatch: (batchId, payload) => request(`/inventory/batches/${batchId}`, { method: 'PUT', body: JSON.stringify(payload) }),
+    addBatch: (payload) => request('/inventory/batches', { method: 'POST', body: JSON.stringify(payload) }),
 
     // Orders
     placeOrder: (orderPayload) => request('/orders', { method: 'POST', body: JSON.stringify(orderPayload) }),
@@ -77,9 +83,7 @@ export const api = {
     getDeliveryRoute: (orderId) => request(`/deliveries/${orderId}/route`),
 
     // Distributor
-    getDistributorInventory: () => request('/distributor/inventory'),
-    createMedicine: (payload) => request('/distributor/medicines', { method: 'POST', body: JSON.stringify(payload) }),
-    addBatch: (payload) => request('/distributor/batches', { method: 'POST', body: JSON.stringify(payload) }),
+    getDistributorInventory: () => request('/inventory'),
     getStockLedger: () => request('/distributor/ledger'),
     getDistributorStats: () => request('/distributor/stats'),
 
