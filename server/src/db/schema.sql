@@ -165,3 +165,16 @@ CREATE INDEX IF NOT EXISTS idx_batches_med_expiry ON batches(medicine_id, expiry
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_reservations_item ON reservations(item_id);
 CREATE INDEX IF NOT EXISTS idx_ledger_batch ON stock_ledger(batch_id);
+
+-- Append-only enforcement for stock_ledger (prohibits UPDATE and DELETE)
+CREATE TRIGGER IF NOT EXISTS trg_prevent_stock_ledger_update
+BEFORE UPDATE ON stock_ledger
+BEGIN
+    SELECT RAISE(ABORT, 'Stock ledger is append-only: UPDATE is prohibited.');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_prevent_stock_ledger_delete
+BEFORE DELETE ON stock_ledger
+BEGIN
+    SELECT RAISE(ABORT, 'Stock ledger is append-only: DELETE is prohibited.');
+END;

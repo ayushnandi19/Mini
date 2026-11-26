@@ -10,6 +10,7 @@
     "seed": "node server/src/db/seed.js",
     "db:view": "node server/src/db/viewDb.js",
     "test": "node server/test/api.test.js",
+    "test:gate3": "node server/test/gate3-test-cases.js",
     "build": "npm --prefix client run build"
   },
   "keywords": [
