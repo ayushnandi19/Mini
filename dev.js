@@ -3,7 +3,7 @@ const path = require('path');
 
 const isWin = process.platform === 'win32';
 const npxCmd = isWin ? 'npx.cmd' : 'npx';
-const nodeCmd = process.execPath;
+const nodeCmd = 'node';
 
 console.log('\x1b[36m%s\x1b[0m', '═══════════════════════════════════════════════════════════════');
 console.log('\x1b[36m%s\x1b[0m', '  🚀 Starting Team 16 PharmaFlow Full-Stack Environment        ');
