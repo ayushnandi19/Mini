@@ -1,4 +1,7 @@
 require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
 const express = require('express');
 const cors = require('cors');
 
@@ -36,6 +39,28 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// Unknown API routes return JSON 404 instead of falling through to SPA HTML
+app.use('/api', (req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+});
+
+// Serve built React frontend in production / single-port mode
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
+if (fs.existsSync(clientDistPath)) {
+    app.use(express.static(clientDistPath));
+    app.get('*', (req, res) => {
+        res.sendFile(path.join(clientDistPath, 'index.html'));
+    });
+} else {
+    app.get('/', (req, res) => {
+        res.json({
+            status: 'UP',
+            service: 'Pharmaceutical Order Management API',
+            health: '/api/health'
+        });
+    });
+}
+
 // Error handling middleware
 app.use((err, req, res, next) => {
     console.error('Unhandled Server Error:', err);
@@ -44,9 +69,36 @@ app.use((err, req, res, next) => {
     });
 });
 
+function ensureSeeded() {
+    const db = require('./db/db');
+    const row = db.prepare('SELECT COUNT(*) AS count FROM users').get();
+    if (!row || row.count === 0) {
+        const seedDatabase = require('./db/seed');
+        seedDatabase();
+    }
+}
+
+function getLanIPs() {
+    const interfaces = os.networkInterfaces();
+    const ips = [];
+    for (const iface of Object.values(interfaces)) {
+        for (const info of iface || []) {
+            if (info.family === 'IPv4' && !info.internal) {
+                ips.push(info.address);
+            }
+        }
+    }
+    return ips;
+}
+
 if (require.main === module) {
-    app.listen(PORT, () => {
+    ensureSeeded();
+    const HOST = process.env.HOST || '0.0.0.0';
+    app.listen(PORT, HOST, () => {
         console.log(`🚀 Pharmaceutical Management Server running on http://localhost:${PORT}`);
+        for (const ip of getLanIPs()) {
+            console.log(`🌐 Network / Same Wi-Fi URL: http://${ip}:${PORT}`);
+        }
     });
 }
 
