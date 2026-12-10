@@ -89,30 +89,27 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
 
         const { otp, expiresAt } = globalOTPManager.generateOTP(orderId);
 
-        // Fetch customer phone number
         const user = db.prepare(`
             SELECT u.phone, u.name FROM users u
             JOIN orders o ON u.user_id = o.user_id
             WHERE o.order_id = ?
         `).get(orderId);
 
-        const phone = user ? user.phone : '+91 9876543210';
-
-        // Mock SMS transmission
-        db.prepare(`
-            INSERT INTO sms_log (order_id, stage, phone, message, status)
-            VALUES (?, 'OTP_GENERATED', ?, ?, 'SENT')
-        `).run(
-            orderId,
-            phone,
-            `Your secure delivery verification OTP for Order #${orderId} is: ${otp}. Valid for 10 minutes. Share this ONLY with your delivery executive.`
-        );
+        if (user && user.phone) {
+            db.prepare(`
+                INSERT INTO sms_log (order_id, stage, phone, message, status)
+                VALUES (?, 'OTP_GENERATED', ?, ?, 'SENT')
+            `).run(
+                orderId,
+                user.phone,
+                `Your secure delivery verification OTP for Order #${orderId} is: ${otp}. Valid for 10 minutes. Share this ONLY with your delivery executive.`
+            );
+        }
 
         res.json({
             message: 'OTP generated and transmitted via SMS to shop owner.',
             orderId,
             expiresAt,
-            // For viva / developer testing ease, return otp in response payload:
             demoOtp: otp
         });
     } catch (err) {
@@ -125,7 +122,7 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
 router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
     try {
         const orderId = req.params.orderId;
-        const { otp, latitude = 15.3647, longitude = 75.1240, receiverName = 'Shop Staff' } = req.body;
+        const { otp, latitude, longitude, receiverName } = req.body;
 
         if (!otp) {
             return res.status(400).json({ error: 'OTP is required for doorstep verification.' });
@@ -136,26 +133,37 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
             return res.status(404).json({ error: 'Delivery record not found.' });
         }
 
-        // Verify with OTPManager (Engine E2)
+        const parsedLat = latitude !== undefined && latitude !== null && latitude !== '' ? Number(latitude) : null;
+        const parsedLng = longitude !== undefined && longitude !== null && longitude !== '' ? Number(longitude) : null;
+        if ((parsedLat !== null && !Number.isFinite(parsedLat)) || (parsedLng !== null && !Number.isFinite(parsedLng))) {
+            return res.status(400).json({ error: 'Invalid GPS coordinates provided.' });
+        }
+
+        const recipientRow = db.prepare(`
+            SELECT u.name, u.shop_name FROM orders o
+            JOIN users u ON o.user_id = u.user_id
+            WHERE o.order_id = ?
+        `).get(orderId);
+        const resolvedReceiver = (receiverName && String(receiverName).trim()) ||
+            (recipientRow && (recipientRow.name || recipientRow.shop_name)) ||
+            null;
+
         const verifyResult = globalOTPManager.verifyOTP(orderId, otp);
         if (!verifyResult.valid) {
             return res.status(400).json({ error: verifyResult.reason });
         }
 
-        // Execute ACID Dispense & Proof Transaction (Engine E3)
         const completeDelivery = db.transaction(() => {
-            // 1. Update delivery status
             db.prepare(`
                 UPDATE deliveries 
                 SET status = 'DELIVERED', delivered_at = CURRENT_TIMESTAMP
                 WHERE order_id = ?
             `).run(orderId);
 
-            // 2. Insert append-only delivery proof
             const proofRes = db.prepare(`
                 INSERT INTO delivery_proof (delivery_id, latitude, longitude, otp_confirmed, receiver_name)
                 VALUES (?, ?, ?, 1, ?)
-            `).run(delivery.delivery_id, latitude, longitude, receiverName);
+            `).run(delivery.delivery_id, parsedLat, parsedLng, resolvedReceiver);
 
             // 3. Mark order as DELIVERED
             db.prepare("UPDATE orders SET status = 'DELIVERED' WHERE order_id = ?").run(orderId);
@@ -230,14 +238,15 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
     }
 });
 
-// GET /api/deliveries/:orderId/route - Navigation and Shop Coordinates
 router.get('/:orderId/route', authenticateToken, (req, res) => {
     try {
         const orderId = req.params.orderId;
         const order = db.prepare(`
-            SELECT o.order_id, u.shop_name, u.phone, u.address
+            SELECT o.order_id, u.shop_name, u.phone, u.address, dp.latitude, dp.longitude
             FROM orders o
             JOIN users u ON o.user_id = u.user_id
+            LEFT JOIN deliveries d ON d.order_id = o.order_id
+            LEFT JOIN delivery_proof dp ON dp.delivery_id = d.delivery_id
             WHERE o.order_id = ?
         `).get(orderId);
 
@@ -245,16 +254,28 @@ router.get('/:orderId/route', authenticateToken, (req, res) => {
             return res.status(404).json({ error: 'Order not found.' });
         }
 
-        // Mock Hubli route coordinates
+        const warehouse = db.prepare(`
+            SELECT shop_name, address FROM users WHERE role = 'DISTRIBUTOR' ORDER BY user_id ASC LIMIT 1
+        `).get();
+
+        const originLat = process.env.WAREHOUSE_LAT ? Number(process.env.WAREHOUSE_LAT) : null;
+        const originLng = process.env.WAREHOUSE_LNG ? Number(process.env.WAREHOUSE_LNG) : null;
+
         res.json({
             orderId,
             shopName: order.shop_name,
             address: order.address,
             phone: order.phone,
-            origin: { lat: 15.3647, lng: 75.1240, label: 'Medix Central Warehouse, Gokul Road' },
-            destination: { lat: 15.3512, lng: 75.1384, label: order.shop_name || order.address },
-            distanceKm: '4.8 km',
-            estimatedTimeMin: '14 mins'
+            origin: {
+                lat: originLat,
+                lng: originLng,
+                label: (warehouse && (warehouse.shop_name || warehouse.address)) || 'Distributor Warehouse'
+            },
+            destination: {
+                lat: order.latitude ?? null,
+                lng: order.longitude ?? null,
+                label: order.shop_name || order.address
+            }
         });
     } catch (err) {
         console.error('Error getting delivery route:', err);

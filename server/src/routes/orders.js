@@ -165,17 +165,17 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
                         `).run(totalAmount, userId);
                     }
 
-                    // Record SMS Notification for PLACED stage
                     const userRow = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(userId);
-                    const userPhone = (userRow && userRow.phone) || '+91 9876543210';
-                    db.prepare(`
-                        INSERT INTO sms_log (order_id, stage, phone, message, status)
-                        VALUES (?, 'PLACED', ?, ?, 'SENT')
-                    `).run(
-                        orderId,
-                        userPhone,
-                        `Order #${orderId} has been successfully placed (Total: ₹${totalAmount.toFixed(2)}). Status: PLACED.`
-                    );
+                    if (userRow && userRow.phone) {
+                        db.prepare(`
+                            INSERT INTO sms_log (order_id, stage, phone, message, status)
+                            VALUES (?, 'PLACED', ?, ?, 'SENT')
+                        `).run(
+                            orderId,
+                            userRow.phone,
+                            `Order #${orderId} has been successfully placed (Total: ₹${totalAmount.toFixed(2)}). Status: PLACED.`
+                        );
+                    }
 
                     return {
                         orderId,

@@ -51,7 +51,25 @@ export default function DeliveryDashboard() {
         }
     };
 
-    const handleVerifyOTP = async (orderId) => {
+    const getCurrentCoordinates = () => {
+        return new Promise((resolve) => {
+            if (!navigator.geolocation) {
+                resolve({ latitude: null, longitude: null });
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => resolve({
+                    latitude: Number(pos.coords.latitude.toFixed(6)),
+                    longitude: Number(pos.coords.longitude.toFixed(6))
+                }),
+                () => resolve({ latitude: null, longitude: null }),
+                { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
+            );
+        });
+    };
+
+    const handleVerifyOTP = async (del) => {
+        const orderId = del.order_id;
         const otp = otpInputs[orderId];
         if (!otp) {
             alert('Please enter the OTP given by the medical shop owner.');
@@ -59,16 +77,17 @@ export default function DeliveryDashboard() {
         }
 
         try {
-            const res = await api.verifyDeliveryOTP(orderId, {
+            const coords = await getCurrentCoordinates();
+            await api.verifyDeliveryOTP(orderId, {
                 otp,
-                latitude: 15.3647,
-                longitude: 75.1240,
-                receiverName: 'Shop Owner'
+                latitude: coords.latitude,
+                longitude: coords.longitude,
+                receiverName: del.shop_owner_name || del.shop_name
             });
 
             setStatusMsg(prev => ({
                 ...prev,
-                [orderId]: { type: 'success', text: '✅ Delivery Verified & Stock Dispensed!' }
+                [orderId]: { type: 'success', text: 'Delivery Verified & Stock Dispensed!' }
             }));
 
             loadDeliveries();
@@ -183,7 +202,7 @@ export default function DeliveryDashboard() {
                                                     value={otpInputs[del.order_id] || ''}
                                                     onChange={e => setOtpInputs({ ...otpInputs, [del.order_id]: e.target.value })}
                                                 />
-                                                <button className="btn btn-success btn-sm" onClick={() => handleVerifyOTP(del.order_id)}>
+                                                <button className="btn btn-success btn-sm" onClick={() => handleVerifyOTP(del)}>
                                                     <ShieldCheck size={14} /> Verify & Deliver
                                                 </button>
                                             </div>
@@ -209,25 +228,27 @@ export default function DeliveryDashboard() {
                         </div>
 
                         <div className="card" style={{ background: '#f8fafc', marginBottom: '1rem' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                                <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Distance:</span>
-                                <strong>{activeRoute.distanceKm}</strong>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                                <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Estimated Travel Time:</span>
-                                <strong>{activeRoute.estimatedTimeMin}</strong>
-                            </div>
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.5rem', fontSize: '0.85rem' }}>
+                            <div style={{ fontSize: '0.85rem' }}>
                                 <div><strong>From:</strong> {activeRoute.origin.label}</div>
                                 <div style={{ marginTop: '0.35rem' }}><strong>To:</strong> {activeRoute.destination.label}</div>
+                                {activeRoute.address && (
+                                    <div style={{ marginTop: '0.35rem', color: 'var(--text-muted)' }}>
+                                        <strong>Address:</strong> {activeRoute.address}
+                                    </div>
+                                )}
                             </div>
                         </div>
 
-                        {/* Visual Route Blueprint */}
                         <div style={{ height: '180px', background: '#e2e8f0', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '0.5rem', border: '1px dashed #94a3b8' }}>
                             <MapPin size={32} color="#0284c7" />
-                            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155' }}>Hubli Navigation Map Engine Active</div>
-                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>GPS Coordinates: {activeRoute.destination.lat}, {activeRoute.destination.lng}</div>
+                            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155' }}>
+                                {activeRoute.destination.label}
+                            </div>
+                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                                {activeRoute.destination.lat != null && activeRoute.destination.lng != null
+                                    ? `Verified GPS: ${activeRoute.destination.lat}, ${activeRoute.destination.lng}`
+                                    : 'GPS coordinates will be captured upon doorstep OTP verification'}
+                            </div>
                         </div>
                     </div>
                 </div>

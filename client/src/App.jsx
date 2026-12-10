@@ -120,7 +120,7 @@ export default function App() {
             name: it.name,
             unit_price: it.unitPrice,
             quantity: it.quantity,
-            available_stock: it.availableStock ?? 999,
+            available_stock: it.availableStock ?? it.quantity,
             prescription_required: it.prescriptionRequired ?? 0
         })));
         setIsCartOpen(true);
