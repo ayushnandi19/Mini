@@ -5,8 +5,20 @@ const BASE_URL = rawApiUrl
     ? (rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`)
     : '/api';
 
+export function getStoredToken() {
+    const token = localStorage.getItem('pharma_token');
+    if (!token || token === 'null' || token === 'undefined' || !token.trim()) {
+        return null;
+    }
+    return token;
+}
+
 export function getStoredUser() {
     try {
+        if (!getStoredToken()) {
+            localStorage.removeItem('pharma_user');
+            return null;
+        }
         const u = localStorage.getItem('pharma_user');
         return u ? JSON.parse(u) : null;
     } catch {
@@ -14,11 +26,11 @@ export function getStoredUser() {
     }
 }
 
-export function getStoredToken() {
-    return localStorage.getItem('pharma_token') || null;
-}
-
 export function setStoredSession(token, user) {
+    if (!token || !user) {
+        clearStoredSession();
+        return;
+    }
     localStorage.setItem('pharma_token', token);
     localStorage.setItem('pharma_user', JSON.stringify(user));
 }
@@ -44,7 +56,19 @@ async function request(endpoint, options = {}) {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-        throw new Error(data.error || `Request failed with status ${res.status}`);
+        const message = data.error || `Request failed with status ${res.status}`;
+        const isTokenAuthError =
+            res.status === 401 ||
+            (res.status === 403 && /token/i.test(message));
+
+        if (isTokenAuthError && endpoint !== '/auth/login' && endpoint !== '/auth/register') {
+            clearStoredSession();
+            window.dispatchEvent(new CustomEvent('pharma:auth-expired', { detail: message }));
+        }
+
+        const err = new Error(message);
+        err.status = res.status;
+        throw err;
     }
 
     return data;

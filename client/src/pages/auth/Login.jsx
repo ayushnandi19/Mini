@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pill, ShieldCheck, Truck, Stethoscope, Store, ArrowRight, UserPlus } from 'lucide-react';
 import { api, setStoredSession } from '../../services/api';
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, sessionMessage = '' }) {
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('password123');
@@ -68,9 +68,9 @@ export default function Login({ onLoginSuccess }) {
                         {isRegister ? 'Create New Account' : 'Sign In to Your Account'}
                     </h2>
 
-                    {error && (
+                    {(error || sessionMessage) && (
                         <div className="alert alert-danger" style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5' }}>
-                            {error}
+                            {error || sessionMessage}
                         </div>
                     )}
 
@@ -116,9 +116,9 @@ export default function Login({ onLoginSuccess }) {
 
                     <div style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.85rem' }}>
                         {isRegister ? (
-                            <span>Already have an account? <a href="#login" onClick={() => setIsRegister(false)} style={{ color: 'var(--primary)', fontWeight: 600 }}>Sign In</a></span>
+                            <span>Already have an account? <a href="#login" onClick={(e) => { e.preventDefault(); setError(''); setIsRegister(false); }} style={{ color: 'var(--primary)', fontWeight: 600 }}>Sign In</a></span>
                         ) : (
-                            <span>New to the system? <a href="#register" onClick={() => setIsRegister(true)} style={{ color: 'var(--primary)', fontWeight: 600 }}>Create an account</a></span>
+                            <span>New to the system? <a href="#register" onClick={(e) => { e.preventDefault(); setError(''); setIsRegister(true); }} style={{ color: 'var(--primary)', fontWeight: 600 }}>Create an account</a></span>
                         )}
                     </div>
                 </div>

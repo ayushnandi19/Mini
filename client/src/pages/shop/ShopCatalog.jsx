@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 
 export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refreshCredit }) {
     const [medicines, setMedicines] = useState([]);
+    const [categories, setCategories] = useState(['All']);
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('');
     const [loading, setLoading] = useState(true);
@@ -14,6 +15,10 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
             setLoading(true);
             const data = await api.getMedicines(search, category);
             setMedicines(data);
+            if (!search && !category && Array.isArray(data)) {
+                const uniqueCats = Array.from(new Set(data.map(m => m.category).filter(Boolean))).sort();
+                setCategories(['All', ...uniqueCats]);
+            }
         } catch (err) {
             console.error('Failed to load medicines:', err);
         } finally {
@@ -50,8 +55,6 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
             alert('Failed to load batch breakdown.');
         }
     };
-
-    const categories = ['All', 'Analgesic / Antipyretic', 'Antibiotic', 'Antacid / PPI', 'Antihistamine', 'Antidiabetic', 'Supplements', 'Pain Relief'];
 
     return (
         <div className="container">

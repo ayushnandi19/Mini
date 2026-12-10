@@ -11,6 +11,7 @@ import { getStoredUser, clearStoredSession, api } from './services/api';
 
 export default function App() {
     const [user, setUser] = useState(getStoredUser());
+    const [sessionMessage, setSessionMessage] = useState('');
     const [activeTab, setActiveTab] = useState(() => {
         const path = window.location.pathname;
         if (path.includes('/distributor/orders')) return 'distributor-orders';
@@ -25,16 +26,35 @@ export default function App() {
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [creditInfo, setCreditInfo] = useState(null);
 
-    const loadCredit = async () => {
-        if (user && user.role === 'SHOP_OWNER') {
-            try {
-                const res = await api.getMe();
+    const handleLogout = (reason = '') => {
+        clearStoredSession();
+        setUser(null);
+        setCart([]);
+        setIsCartOpen(false);
+        setCreditInfo(null);
+        setSessionMessage(typeof reason === 'string' ? reason : '');
+        window.history.pushState(null, '', '/');
+    };
+
+    const loadSessionAndCredit = async () => {
+        if (!user) return;
+        try {
+            const res = await api.getMe();
+            if (user.role === 'SHOP_OWNER') {
                 setCreditInfo(res.credit);
-            } catch (e) {
-                console.error(e);
             }
+        } catch (e) {
+            console.error(e);
         }
     };
+
+    useEffect(() => {
+        const onAuthExpired = (e) => {
+            handleLogout(e.detail || 'Session expired. Please log in again.');
+        };
+        window.addEventListener('pharma:auth-expired', onAuthExpired);
+        return () => window.removeEventListener('pharma:auth-expired', onAuthExpired);
+    }, []);
 
     useEffect(() => {
         if (user) {
@@ -50,7 +70,7 @@ export default function App() {
                 setActiveTab('delivery');
             }
 
-            loadCredit();
+            loadSessionAndCredit();
         }
     }, [user]);
 
@@ -84,19 +104,12 @@ export default function App() {
     };
 
     const handleLoginSuccess = (loggedInUser) => {
+        setSessionMessage('');
         setUser(loggedInUser);
     };
 
-    const handleLogout = () => {
-        clearStoredSession();
-        setUser(null);
-        setCart([]);
-        setCreditInfo(null);
-        window.history.pushState(null, '', '/');
-    };
-
     const handleOrderPlaced = (order) => {
-        loadCredit();
+        loadSessionAndCredit();
         handleTabChange('orders');
         alert(`🎉 Order #${order.orderId} placed successfully with FEFO batch allocation!`);
     };
@@ -107,13 +120,14 @@ export default function App() {
             name: it.name,
             unit_price: it.unitPrice,
             quantity: it.quantity,
-            available_stock: 999
+            available_stock: it.availableStock ?? 999,
+            prescription_required: it.prescriptionRequired ?? 0
         })));
         setIsCartOpen(true);
     };
 
     if (!user) {
-        return <Login onLoginSuccess={handleLoginSuccess} />;
+        return <Login onLoginSuccess={handleLoginSuccess} sessionMessage={sessionMessage} />;
     }
 
     const cartCount = cart.reduce((sum, it) => sum + it.quantity, 0);
@@ -122,7 +136,7 @@ export default function App() {
         <div>
             <Navbar 
                 user={user}
-                onLogout={handleLogout}
+                onLogout={() => handleLogout('')}
                 activeTab={activeTab}
                 setActiveTab={handleTabChange}
                 cartCount={cartCount}
@@ -136,7 +150,7 @@ export default function App() {
                         setCart={setCart}
                         openCart={() => setIsCartOpen(true)}
                         creditInfo={creditInfo}
-                        refreshCredit={loadCredit}
+                        refreshCredit={loadSessionAndCredit}
                     />
                 )}
 

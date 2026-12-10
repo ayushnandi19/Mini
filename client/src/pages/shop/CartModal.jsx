@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, ShieldAlert, CheckCircle } from 'lucide-react';
 import { api } from '../../services/api';
 
 export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlaced, creditInfo }) {
-    if (!isOpen) return null;
-
     const [paymentMode, setPaymentMode] = useState('CASH');
     const [deliveryNotes, setDeliveryNotes] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (isOpen) {
+            setError('');
+        }
+    }, [isOpen]);
+
+    if (!isOpen) return null;
 
     const subtotal = cart.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0);
     const hasRx = cart.some(item => item.prescription_required === 1);
