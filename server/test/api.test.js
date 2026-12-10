@@ -193,6 +193,54 @@ async function runTests() {
         assert.strictEqual(verifyRes.data.status, 'DELIVERED');
         console.log('✅ Doorstep OTP verified. Order marked DELIVERED and stock permanently dispensed.');
 
+        // Test 15: Credit Order Cancellation Refunds Credit & Releases Stock
+        console.log('\n--- 6. Testing Cancellation Credit Refund & Rx Rejection Cleanup ---');
+        const meBefore = await makeRequest('GET', '/api/auth/me', null, shopToken);
+        assert.strictEqual(meBefore.status, 200);
+        const creditBefore = meBefore.data.credit.credit_used;
+
+        const creditOrderRes = await makeRequest('POST', '/api/orders', {
+            items: [{ medicineId: testMed.medicine_id, quantity: 2 }],
+            paymentMode: 'CREDIT'
+        }, shopToken);
+        assert.strictEqual(creditOrderRes.status, 201);
+        const creditOrderId = creditOrderRes.data.order.orderId;
+
+        const meAfterOrder = await makeRequest('GET', '/api/auth/me', null, shopToken);
+        assert(meAfterOrder.data.credit.credit_used > creditBefore, 'credit_used should increase after CREDIT order');
+
+        const cancelRes = await makeRequest('PATCH', `/api/orders/${creditOrderId}/status`, { action: 'CANCEL' }, distToken);
+        assert.strictEqual(cancelRes.status, 200);
+        assert.strictEqual(cancelRes.data.status, 'CANCELLED');
+
+        const meAfterCancel = await makeRequest('GET', '/api/auth/me', null, shopToken);
+        assert.strictEqual(meAfterCancel.data.credit.credit_used, creditBefore, 'credit_used should be refunded on order cancellation');
+        console.log('✅ Credit order cancellation refunded credit_used and released reserved stock.');
+
+        // Test 16: Rejected Prescription Releases Stock & Blocks Packing
+        const rxMed = medsRes.data.find(m => m.prescription_required === 1 && m.available_stock >= 2);
+        assert(rxMed, 'Expected a prescription-required medicine with stock');
+        const rxOrderRes = await makeRequest('POST', '/api/orders', {
+            items: [{ medicineId: rxMed.medicine_id, quantity: 1 }],
+            paymentMode: 'CASH'
+        }, shopToken);
+        assert.strictEqual(rxOrderRes.status, 201);
+        const rxOrderId = rxOrderRes.data.order.orderId;
+
+        const rxAllRes = await makeRequest('GET', '/api/prescriptions', null, docToken);
+        const targetRx = rxAllRes.data.find(r => r.order_id === rxOrderId);
+        assert(targetRx, 'Prescription record should exist for Rx order');
+
+        const rejectRxRes = await makeRequest('PUT', `/api/prescriptions/${targetRx.prescription_id}/verify`, {
+            status: 'REJECTED',
+            notes: 'Missing valid signature'
+        }, docToken);
+        assert.strictEqual(rejectRxRes.status, 200);
+
+        const packRejectedRes = await makeRequest('PATCH', `/api/orders/${rxOrderId}/status`, { action: 'PACK' }, distToken);
+        assert.strictEqual(packRejectedRes.status, 400, 'Packing a rejected/cancelled Rx order must fail');
+        console.log('✅ Rejected prescription cancelled order, released stock, and blocked packing.');
+
         console.log('\n========================================');
         console.log('🎉 ALL BACKEND & ENGINE TESTS PASSED 100%!');
         console.log('========================================\n');

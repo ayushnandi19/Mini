@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db/db');
+const { releaseOrderReservationsAndCredit } = require('../db/orderHelpers');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
 // GET /api/prescriptions - List all prescriptions pending review
@@ -58,6 +59,11 @@ router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) =
         if (!rx) {
             return res.status(404).json({ error: 'Prescription record not found.' });
         }
+        if (rx.status !== 'PENDING') {
+            return res.status(400).json({ error: `Prescription is already ${rx.status}.` });
+        }
+
+        const order = db.prepare('SELECT * FROM orders WHERE order_id = ?').get(rx.order_id);
 
         db.transaction(() => {
             db.prepare(`
@@ -67,6 +73,22 @@ router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) =
             `).run(status, req.user.userId, notes || null, prescriptionId);
 
             db.prepare('UPDATE orders SET prescription_status = ? WHERE order_id = ?').run(status, rx.order_id);
+
+            if (status === 'REJECTED' && order && !['DELIVERED', 'CANCELLED'].includes(order.status)) {
+                releaseOrderReservationsAndCredit(order, req.user.userId, 'Released on prescription rejection');
+
+                const shopUser = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(order.user_id);
+                if (shopUser && shopUser.phone) {
+                    db.prepare(`
+                        INSERT INTO sms_log (order_id, stage, phone, message, status)
+                        VALUES (?, 'CANCELLED', ?, ?, 'SENT')
+                    `).run(
+                        rx.order_id,
+                        shopUser.phone,
+                        `Order #${rx.order_id} was cancelled because the prescription was rejected by the doctor.`
+                    );
+                }
+            }
         })();
 
         res.json({

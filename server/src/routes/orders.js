@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db/db');
+const { releaseOrderReservationsAndCredit } = require('../db/orderHelpers');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 const { globalOrderQueue } = require('../engines/dsa/fifoQueue');
 const { allocateBatchesFEFO } = require('../engines/dsa/fefoAllocation');
@@ -165,7 +166,8 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
                     }
 
                     // Record SMS Notification for PLACED stage
-                    const userPhone = req.user.phone || '+91 9876543210';
+                    const userRow = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(userId);
+                    const userPhone = (userRow && userRow.phone) || '+91 9876543210';
                     db.prepare(`
                         INSERT INTO sms_log (order_id, stage, phone, message, status)
                         VALUES (?, 'PLACED', ?, ?, 'SENT')
@@ -323,7 +325,7 @@ router.post('/:id/reorder', authenticateToken, requireRole('SHOP_OWNER'), (req, 
         }
 
         const pastItems = db.prepare(`
-            SELECT oi.medicine_id, oi.quantity, m.name, m.unit_price,
+            SELECT oi.medicine_id, oi.quantity, m.name, m.unit_price, m.prescription_required,
                    COALESCE(SUM(b.qty_on_hand - b.qty_reserved), 0) AS current_available
             FROM order_items oi
             JOIN medicines m ON oi.medicine_id = m.medicine_id
@@ -341,7 +343,9 @@ router.post('/:id/reorder', authenticateToken, requireRole('SHOP_OWNER'), (req, 
                     medicineId: item.medicine_id,
                     name: item.name,
                     quantity: item.quantity,
-                    unitPrice: item.unit_price
+                    unitPrice: item.unit_price,
+                    availableStock: item.current_available,
+                    prescriptionRequired: item.prescription_required
                 });
             } else {
                 unavailableItems.push({
@@ -383,21 +387,28 @@ router.patch('/:id/status', authenticateToken, requireRole('DISTRIBUTOR'), (req,
             if (order.prescription_status === 'PENDING') {
                 return res.status(400).json({ error: 'Cannot pack: Prescription is pending doctor verification.' });
             }
+            if (order.prescription_status === 'REJECTED') {
+                return res.status(400).json({ error: 'Cannot pack: Prescription was rejected by doctor.' });
+            }
             newStatus = 'PACKED';
+            db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
         } else if (action === 'DISPATCH') {
             if (order.status !== 'PACKED') {
                 return res.status(400).json({ error: `Cannot DISPATCH order in status '${order.status}'. Must be PACKED.` });
             }
             newStatus = 'DISPATCHED';
 
-            // Auto-assign delivery agent and create delivery record
+            // Auto-assign delivery agent and create delivery record atomically
             const agent = db.prepare("SELECT user_id FROM users WHERE role = 'DELIVERY_AGENT' LIMIT 1").get();
             const agentId = agent ? agent.user_id : null;
 
-            db.prepare(`
-                INSERT INTO deliveries (order_id, agent_id, status, dispatched_at)
-                VALUES (?, ?, 'ASSIGNED', CURRENT_TIMESTAMP)
-            `).run(orderId, agentId);
+            db.transaction(() => {
+                db.prepare(`
+                    INSERT INTO deliveries (order_id, agent_id, status, dispatched_at)
+                    VALUES (?, ?, 'ASSIGNED', CURRENT_TIMESTAMP)
+                `).run(orderId, agentId);
+                db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
+            })();
 
         } else if (action === 'CANCEL') {
             if (['DELIVERED', 'CANCELLED'].includes(order.status)) {
@@ -405,29 +416,13 @@ router.patch('/:id/status', authenticateToken, requireRole('DISTRIBUTOR'), (req,
             }
             newStatus = 'CANCELLED';
 
-            // Release reserved stock back to available
-            const reservations = db.prepare(`
-                SELECT r.batch_id, r.quantity 
-                FROM reservations r
-                JOIN order_items oi ON r.item_id = oi.item_id
-                WHERE oi.order_id = ? AND r.status = 'ACTIVE'
-            `).all(orderId);
-
+            // Release reserved stock and refund credit atomically
             db.transaction(() => {
-                for (const r of reservations) {
-                    db.prepare('UPDATE batches SET qty_reserved = qty_reserved - ? WHERE batch_id = ?').run(r.quantity, r.batch_id);
-                    db.prepare(`
-                        INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes)
-                        VALUES (?, ?, ?, 'RELEASE', ?, (SELECT qty_on_hand FROM batches WHERE batch_id = ?), 'Released on order cancellation')
-                    `).run(r.batch_id, orderId, req.user.userId, r.quantity, r.batch_id);
-                }
-                db.prepare("UPDATE reservations SET status = 'RELEASED' WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)").run(orderId);
+                releaseOrderReservationsAndCredit(order, req.user.userId, 'Released on order cancellation');
             })();
         } else {
             return res.status(400).json({ error: 'Invalid action. Must be PACK, DISPATCH, or CANCEL.' });
         }
-
-        db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
 
         // Record Stage SMS
         const user = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(order.user_id);
