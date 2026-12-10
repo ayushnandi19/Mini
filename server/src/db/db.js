@@ -12,7 +12,6 @@ try {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
 } catch (err) {
-    // Fallback to Node.js built-in node:sqlite (Node 22+)
     const { DatabaseSync } = require('node:sqlite');
     const rawDb = new DatabaseSync(dbPath);
 
@@ -82,10 +81,9 @@ try {
     };
 }
 
-// Initialize schema
 const schemaSql = fs.readFileSync(schemaPath, 'utf8');
 db.exec(schemaSql);
 
-console.log('✅ SQLite Database connected and schema initialized at:', dbPath);
+console.log('SQLite database initialized at:', dbPath);
 
 module.exports = db;

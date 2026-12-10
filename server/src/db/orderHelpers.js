@@ -1,10 +1,5 @@
 const db = require('./db');
 
-/**
- * Releases active batch reservations, logs stock_ledger entries, refunds credit_used
- * if paid by CREDIT, and marks the order as CANCELLED. Must be called inside a transaction
- * or will open one via db.transaction.
- */
 function releaseOrderReservationsAndCredit(order, performedByUserId, ledgerNote) {
     const reservations = db.prepare(`
         SELECT r.batch_id, r.quantity
