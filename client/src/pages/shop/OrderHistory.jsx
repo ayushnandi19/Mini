@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Clock, CheckCircle2, RotateCcw, AlertCircle, MessageSquare, ChevronDown, ChevronUp, Layers } from 'lucide-react';
+import { Package, RotateCcw, MessageSquare, ChevronDown, ChevronUp, Layers, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api';
 
-export default function OrderHistory({ onReorderLoaded }) {
+export default function OrderHistory({ onReorderLoaded, notify }) {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -26,16 +26,17 @@ export default function OrderHistory({ onReorderLoaded }) {
 
     useEffect(() => {
         loadOrders();
-        // Auto poll every 10 seconds for live status updates from distributor/delivery agent
         const interval = setInterval(loadOrders, 10000);
         return () => clearInterval(interval);
     }, []);
 
     const viewOrderDetails = async (orderId) => {
         if (selectedOrderId === orderId && orderDetails[orderId]) {
+            setSelectedOrderId(null);
             return;
         }
         setSelectedOrderId(orderId);
+        if (orderDetails[orderId]) return;
         try {
             const data = await api.getOrderById(orderId);
             setOrderDetails(prev => ({ ...prev, [orderId]: data }));
@@ -50,12 +51,12 @@ export default function OrderHistory({ onReorderLoaded }) {
             const res = await api.reorder(orderId);
             if (res.cartItems && res.cartItems.length > 0) {
                 onReorderLoaded(res.cartItems);
-                alert(`Reorder cart loaded with ${res.cartItems.length} items from Order #${orderId}! Opening cart...`);
+                notify?.(`Loaded ${res.cartItems.length} available items from Order #${orderId} into cart.`, 'success');
             } else {
-                alert('All items from this past order are currently out of stock.');
+                notify?.('All items from this past order are currently out of stock.', 'error');
             }
         } catch (err) {
-            alert(err.message);
+            notify?.(err.message, 'error');
         } finally {
             setReordering(false);
         }
@@ -69,9 +70,10 @@ export default function OrderHistory({ onReorderLoaded }) {
         { key: 'DELIVERED', label: 'Delivered' }
     ];
 
-    const getStepClass = (currentStatus, stepKey, stepIndex) => {
+    const getStepClass = (currentStatus, stepIndex) => {
         const orderStatusIndex = steps.findIndex(s => s.key === currentStatus);
         if (currentStatus === 'CANCELLED') return '';
+        if (currentStatus === 'DELIVERED') return 'completed';
         if (stepIndex < orderStatusIndex) return 'completed';
         if (stepIndex === orderStatusIndex) return 'active';
         return '';
@@ -79,97 +81,134 @@ export default function OrderHistory({ onReorderLoaded }) {
 
     return (
         <div className="container">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div className="page-header">
                 <div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }}>My Orders & Delivery Tracking</h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Real-time state tracking with audit trace</p>
+                    <span className="page-eyebrow">
+                        <Package size={13} /> Regulated Order Traceability
+                    </span>
+                    <h1 className="page-title">My Orders &amp; Delivery Tracking</h1>
+                    <p className="page-subtitle">
+                        Live dispatch state machine with FEFO batch lineage and SMS audit history.
+                    </p>
                 </div>
-                <button className="btn btn-outline btn-sm" onClick={loadOrders}>
-                    🔄 Refresh
+                <button type="button" className="btn btn-outline btn-sm" onClick={loadOrders}>
+                    <RefreshCw size={14} /> Refresh
                 </button>
             </div>
 
             {loading && orders.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading your orders...</div>
+                <div className="card" style={{ textAlign: 'center', padding: '3.5rem', color: 'var(--ink-muted)' }}>
+                    Loading order history...
+                </div>
             ) : orders.length === 0 ? (
-                <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-                    <Package size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
-                    <h3>No past orders yet</h3>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Browse the catalogue and place your first order!</p>
+                <div className="card" style={{ textAlign: 'center', padding: '3.5rem 1.5rem' }}>
+                    <Package size={44} style={{ margin: '0 auto 0.85rem', opacity: 0.35, color: 'var(--ink-muted)' }} />
+                    <h3 style={{ fontSize: '1.1rem', marginBottom: '0.25rem' }}>No requisitions placed yet</h3>
+                    <p style={{ color: 'var(--ink-muted)', fontSize: '0.88rem' }}>
+                        Browse the wholesale formulary and submit your first order for FEFO batch allocation.
+                    </p>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
                     {orders.map(order => {
                         const isExpanded = selectedOrderId === order.order_id;
                         const details = orderDetails[order.order_id];
 
                         return (
-                            <div key={order.order_id} className="card" style={{ borderColor: isExpanded ? 'var(--primary)' : 'var(--border)' }}>
-                                {/* Header */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', cursor: 'pointer' }} onClick={() => viewOrderDetails(order.order_id)}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                        <div style={{ background: '#e0f2fe', color: '#0284c7', padding: '0.5rem', borderRadius: 8 }}>
-                                            <Package size={22} />
+                            <article
+                                key={order.order_id}
+                                className="card"
+                                style={{ borderColor: isExpanded ? 'var(--accent-border)' : 'var(--border)' }}
+                            >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => viewOrderDetails(order.order_id)}
+                                        aria-expanded={isExpanded}
+                                        style={{
+                                            flex: '1 1 260px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.85rem',
+                                            background: 'none',
+                                            border: 'none',
+                                            padding: 0,
+                                            cursor: 'pointer',
+                                            textAlign: 'left'
+                                        }}
+                                    >
+                                        <div style={{ background: 'var(--accent-soft)', color: 'var(--accent)', padding: '0.6rem', borderRadius: 10 }}>
+                                            <Package size={20} />
                                         </div>
                                         <div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                <h3 style={{ fontSize: '1.05rem', fontWeight: 800 }}>Order #{order.order_id}</h3>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                                                <h3 className="mono" style={{ fontSize: '1.05rem', fontWeight: 700 }}>Order #{order.order_id}</h3>
                                                 <span className={`badge ${order.status === 'DELIVERED' ? 'badge-success' : order.status === 'CANCELLED' ? 'badge-danger' : 'badge-primary'}`}>
                                                     {order.status.replace(/_/g, ' ')}
                                                 </span>
-                                                <span className="badge badge-secondary">{order.payment_mode}</span>
+                                                <span className="badge badge-mono badge-secondary">{order.payment_mode}</span>
                                             </div>
-                                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                                                {new Date(order.order_date).toLocaleString()} • {order.total_items} items
+                                            <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
+                                                {new Date(order.order_date).toLocaleString()} • {order.total_items} {order.total_items === 1 ? 'line item' : 'line items'}
                                             </div>
                                         </div>
-                                    </div>
+                                    </button>
 
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
                                         <div style={{ textAlign: 'right' }}>
-                                            <div style={{ fontSize: '1.15rem', fontWeight: 800 }}>₹{order.total_amount.toFixed(2)}</div>
+                                            <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+                                                ₹{Number(order.total_amount).toFixed(2)}
+                                            </div>
                                             {order.prescription_status !== 'NONE' && (
-                                                <div style={{ fontSize: '0.7rem', color: order.prescription_status === 'VERIFIED' ? '#16a34a' : '#d97706' }}>
+                                                <div className="mono" style={{ fontSize: '0.7rem', color: order.prescription_status === 'VERIFIED' ? 'var(--success)' : 'var(--warning)' }}>
                                                     Rx: {order.prescription_status}
                                                 </div>
                                             )}
                                         </div>
 
-                                        <button 
-                                            className="btn btn-outline btn-sm" 
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline btn-sm"
                                             disabled={reordering}
-                                            onClick={(e) => { e.stopPropagation(); handleReorder(order.order_id); }}
-                                            title="Copy past items to new order"
+                                            onClick={() => handleReorder(order.order_id)}
                                         >
-                                            <RotateCcw size={14} /> Reorder
+                                            <RotateCcw size={13} /> Reorder
                                         </button>
 
-                                        {isExpanded ? <ChevronUp size={20} color="var(--text-muted)" /> : <ChevronDown size={20} color="var(--text-muted)" />}
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost btn-sm"
+                                            onClick={() => viewOrderDetails(order.order_id)}
+                                            aria-label={isExpanded ? 'Collapse order details' : 'Expand order details'}
+                                            style={{ padding: '0.3rem' }}
+                                        >
+                                            {isExpanded ? <ChevronUp size={19} color="var(--ink-muted)" /> : <ChevronDown size={19} color="var(--ink-muted)" />}
+                                        </button>
                                     </div>
                                 </div>
 
-                                {/* Order State Stepper */}
-                                <div style={{ marginTop: '1.25rem', padding: '0 0.5rem' }}>
-                                    <div className="timeline">
-                                        {steps.map((st, i) => {
-                                            const cls = getStepClass(order.status, st.key, i);
-                                            return (
-                                                <div key={st.key} className={`timeline-step ${cls}`}>
-                                                    <div className="timeline-dot">
-                                                        {cls === 'completed' ? '✓' : i + 1}
+                                {order.status !== 'CANCELLED' && (
+                                    <div style={{ marginTop: '1.1rem', paddingTop: '0.65rem', borderTop: '1px solid var(--border-light)' }}>
+                                        <div className="timeline">
+                                            {steps.map((st, i) => {
+                                                const cls = getStepClass(order.status, i);
+                                                return (
+                                                    <div key={st.key} className={`timeline-step ${cls}`}>
+                                                        <div className="timeline-dot">
+                                                            {cls === 'completed' ? '✓' : i + 1}
+                                                        </div>
+                                                        <div className="timeline-label">{st.label}</div>
                                                     </div>
-                                                    <div className="timeline-label">{st.label}</div>
-                                                </div>
-                                            );
-                                        })}
+                                                );
+                                            })}
+                                        </div>
                                     </div>
-                                </div>
+                                )}
 
-                                {/* Detailed Content When Expanded */}
                                 {isExpanded && details && (
                                     <div style={{ borderTop: '1px solid var(--border)', marginTop: '1rem', paddingTop: '1rem' }}>
-                                        <h4 style={{ fontSize: '0.9rem', fontWeight: 700, marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                                            <Layers size={16} color="var(--primary)" /> Allocated Batches (FEFO Traceability):
+                                        <h4 style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                                            <Layers size={15} color="var(--accent)" /> Allocated Batches (FEFO Traceability)
                                         </h4>
 
                                         <div className="table-container" style={{ marginBottom: '1rem' }}>
@@ -179,7 +218,7 @@ export default function OrderHistory({ onReorderLoaded }) {
                                                         <th>Medicine</th>
                                                         <th>Ordered Qty</th>
                                                         <th>Unit Price</th>
-                                                        <th>Allocated Batch(es) (FEFO)</th>
+                                                        <th>FEFO Lot Allocations</th>
                                                         <th>Subtotal</th>
                                                     </tr>
                                                 </thead>
@@ -188,38 +227,57 @@ export default function OrderHistory({ onReorderLoaded }) {
                                                         <tr key={it.item_id}>
                                                             <td>
                                                                 <strong>{it.medicine_name}</strong>
-                                                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{it.generic_name}</div>
+                                                                {it.generic_name && it.generic_name.trim().toLowerCase() !== it.medicine_name.trim().toLowerCase() && (
+                                                                    <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>{it.generic_name}</div>
+                                                                )}
                                                             </td>
-                                                            <td>{it.quantity}</td>
-                                                            <td>₹{it.unit_price.toFixed(2)}</td>
+                                                            <td className="mono">{it.quantity}</td>
+                                                            <td className="mono">₹{Number(it.unit_price).toFixed(2)}</td>
                                                             <td>
-                                                                {it.allocations && it.allocations.map(al => (
-                                                                    <div key={al.reservation_id} style={{ fontSize: '0.8rem' }}>
-                                                                        <span className="badge badge-primary">{al.batch_no}</span>
-                                                                        <span style={{ color: 'var(--text-muted)', marginLeft: 6 }}>
-                                                                            ({al.quantity} units, exp: {al.expiry_date})
-                                                                        </span>
-                                                                    </div>
-                                                                ))}
+                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                                                                    {it.allocations && it.allocations.map(al => (
+                                                                        <div key={al.reservation_id} style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', fontSize: '0.78rem' }}>
+                                                                            <span className="badge badge-mono badge-primary">{al.batch_no}</span>
+                                                                            <span className="mono" style={{ color: 'var(--ink-muted)' }}>
+                                                                                {al.quantity} {al.quantity === 1 ? 'unit' : 'units'} • exp {al.expiry_date}
+                                                                            </span>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
                                                             </td>
-                                                            <td><strong>₹{it.subtotal.toFixed(2)}</strong></td>
+                                                            <td><strong className="mono">₹{Number(it.subtotal).toFixed(2)}</strong></td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
                                             </table>
                                         </div>
 
-                                        {/* Stage-wise SMS Log */}
                                         {details.smsHistory && details.smsHistory.length > 0 && (
                                             <div>
-                                                <h4 style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.4rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                                                    <MessageSquare size={14} /> SMS Notifications Sent to Registered Mobile:
+                                                <h4 style={{ fontSize: '0.82rem', fontWeight: 700, marginBottom: '0.45rem', color: 'var(--ink-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                                    <MessageSquare size={14} /> Dispatch Notification Log
                                                 </h4>
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                                                     {details.smsHistory.map(sms => (
-                                                        <div key={sms.message_id} style={{ fontSize: '0.75rem', padding: '0.4rem 0.65rem', background: '#f8fafc', borderRadius: 6, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between' }}>
-                                                            <span>📲 <strong>[{sms.stage}]</strong> {sms.message}</span>
-                                                            <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap', marginLeft: '0.5rem' }}>{new Date(sms.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                        <div
+                                                            key={sms.message_id}
+                                                            style={{
+                                                                fontSize: '0.77rem',
+                                                                padding: '0.48rem 0.75rem',
+                                                                background: 'var(--surface-canvas)',
+                                                                borderRadius: 'var(--radius-xs)',
+                                                                border: '1px solid var(--border)',
+                                                                display: 'flex',
+                                                                justifyContent: 'space-between',
+                                                                gap: '0.75rem'
+                                                            }}
+                                                        >
+                                                            <span>
+                                                                <strong className="mono">[{sms.stage}]</strong> {sms.message}
+                                                            </span>
+                                                            <span className="mono" style={{ color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
+                                                                {new Date(sms.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                            </span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -227,7 +285,7 @@ export default function OrderHistory({ onReorderLoaded }) {
                                         )}
                                     </div>
                                 )}
-                            </div>
+                            </article>
                         );
                     })}
                 </div>

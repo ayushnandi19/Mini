@@ -1,13 +1,3 @@
-/**
- * Team 16: Pharmaceutical Order and Batch Management System
- * Sprint 2 / Gate 3 Mandatory Test Suite (24 Test Cases)
- * 
- * Covering All 4 Engines:
- * - Engine E2 (DSA - Pranit): TC-E2-01 to TC-E2-09
- * - Engine E3 (DBMS - Shubham): TC-E3-01 to TC-E3-07
- * - Engine E4 (OS - Ayush): TC-E4-01 to TC-E4-04
- * - Engine E1 (Web Tech - Susan): TC-E1-01 to TC-E1-04
- */
 
 const assert = require('assert');
 const http = require('http');
@@ -48,22 +38,20 @@ function request(method, path, body = null, token = null) {
 const results = [];
 function recordResult(testId, engine, frId, description, passed, actualDetail) {
     results.push({ testId, engine, frId, description, passed, actualDetail });
-    const mark = passed ? '✅ PASS' : '❌ FAIL';
+    const mark = passed ? '[OK] PASS' : '[FAIL] FAIL';
     console.log(`[${mark}] ${testId} (${engine}): ${description} -> ${actualDetail}`);
 }
 
 async function runGate3TestSuite() {
-    console.log('═══════════════════════════════════════════════════════════════════════════════');
-    console.log('  🧪 SPRINT 2 / GATE 3 MANDATORY TEST CASE REGISTER (TEAM 16)');
-    console.log('═══════════════════════════════════════════════════════════════════════════════\n');
+    console.log('----------------------------------------');
+    console.log('  SPRINT 2 / GATE 3 MANDATORY TEST CASE REGISTER (TEAM 16)');
+    console.log('----------------------------------------\n');
 
     await new Promise(res => { server = app.listen(PORT, res); });
 
     try {
-        // --- GROUP 1: ENGINE E2 (DSA - Pranit) ---
         console.log('--- GROUP 1: ENGINE E2 (DSA - Pranit Halapanavar) ---');
 
-        // TC-E2-01: FR-05 normal: Need 120 across 3 unexpired batches
         {
             const batches = [
                 { batch_id: 1, batch_no: 'B-27', expiry_date: '2027-05-20', qty_on_hand: 50, qty_reserved: 0 },
@@ -78,7 +66,6 @@ async function runGate3TestSuite() {
                 `Allocated: B-26(40), B-27(50), B-28(30) = Total ${totalAlloc}`);
         }
 
-        // TC-E2-02: FR-05 boundary: Need exactly total available stock
         {
             const batches = [
                 { batch_id: 1, batch_no: 'B1', expiry_date: '2027-04-10', qty_on_hand: 25, qty_reserved: 0 },
@@ -91,7 +78,6 @@ async function runGate3TestSuite() {
                 `Fully exhausted all eligible batches, remaining unallocated: 0`);
         }
 
-        // TC-E2-03: FR-05 failure: Need more than total or only expired batches
         {
             const expiredBatches = [
                 { batch_id: 1, batch_no: 'EXP1', expiry_date: '2025-01-01', qty_on_hand: 50, qty_reserved: 0 },
@@ -103,7 +89,6 @@ async function runGate3TestSuite() {
                 `InsufficientStock error raised: ${alloc.error}`);
         }
 
-        // TC-E2-04: FR-04 normal: R1, R2, R3 submitted in order
         {
             const testQueue = new FIFOOrderQueue();
             const executionOrder = [];
@@ -117,7 +102,6 @@ async function runGate3TestSuite() {
                 `Execution sequence: [${executionOrder.join(', ')}]`);
         }
 
-        // TC-E2-05: FR-04 failure: R2 throws an error, R3 still runs
         {
             const testQueue = new FIFOOrderQueue();
             const completed = [];
@@ -130,7 +114,6 @@ async function runGate3TestSuite() {
                 `R1 and R3 completed successfully despite R2 exception`);
         }
 
-        // TC-E2-06: FR-07 normal: Generate then verify correct OTP
         {
             const otpMgr = new OTPManager(10);
             const { otp } = otpMgr.generateOTP(991);
@@ -140,46 +123,41 @@ async function runGate3TestSuite() {
                 `Generated 6-digit OTP verified successfully on 1st attempt`);
         }
 
-        // TC-E2-07: FR-07 boundary: Verify at 10 min 1 s (mock expired)
         {
-            const otpMgr = new OTPManager(0.001); // 60ms expiry
+            const otpMgr = new OTPManager(0.001);
             const { otp } = otpMgr.generateOTP(992);
-            await new Promise(r => setTimeout(r, 100)); // wait for expiry
+            await new Promise(r => setTimeout(r, 100));
             const verify = otpMgr.verifyOTP(992, otp);
             const passed = verify.valid === false && verify.reason.includes('expired');
             recordResult('TC-E2-07', 'E2', 'FR-07 boundary', 'OTP verification after expiration rejected', passed,
                 `Rejected: ${verify.reason}`);
         }
 
-        // TC-E2-08: FR-07 failure: 3 wrong attempts, then correct OTP
         {
             const otpMgr = new OTPManager(10);
             const { otp } = otpMgr.generateOTP(993);
             otpMgr.verifyOTP(993, '000000');
             otpMgr.verifyOTP(993, '111111');
             otpMgr.verifyOTP(993, '222222');
-            otpMgr.verifyOTP(993, '333333'); // 4th attempt locks
+            otpMgr.verifyOTP(993, '333333');
             const verifyCorrect = otpMgr.verifyOTP(993, otp);
             const passed = verifyCorrect.valid === false;
             recordResult('TC-E2-08', 'E2', 'FR-07 failure', 'Lockout after exceeding max attempts', passed,
                 `Correct OTP rejected after rate limit exceeded: ${verifyCorrect.reason}`);
         }
 
-        // TC-E2-09: FR-07 failure: Reuse OTP after success
         {
             const otpMgr = new OTPManager(10);
             const { otp } = otpMgr.generateOTP(994);
-            otpMgr.verifyOTP(994, otp); // first use succeeds
+            otpMgr.verifyOTP(994, otp);
             const secondUse = otpMgr.verifyOTP(994, otp);
             const passed = secondUse.valid === false;
             recordResult('TC-E2-09', 'E2', 'FR-07 failure', 'Replaying used OTP rejected', passed,
                 `Replay attack rejected: OTP evicted on first successful use`);
         }
 
-        // --- GROUP 2: ENGINE E3 (DBMS - Shubham) ---
         console.log('\n--- GROUP 2: ENGINE E3 (DBMS - Shubham Hanji) ---');
 
-        // TC-E3-01: FR-10 normal: Order 30 of 100 writes orders, items, reservations, ledger
         {
             const med = db.prepare('SELECT medicine_id, unit_price FROM medicines WHERE unit_price > 0 LIMIT 1').get();
             const batch = db.prepare('SELECT batch_id FROM batches WHERE medicine_id = ? AND qty_on_hand >= 30 LIMIT 1').get(med.medicine_id);
@@ -208,7 +186,6 @@ async function runGate3TestSuite() {
                 `All 4 tables written atomically (Order #${orderId})`);
         }
 
-        // TC-E3-02: FR-10 failure: Shortage rolls everything back
         {
             const countBefore = db.prepare('SELECT COUNT(*) as count FROM orders').get().count;
             try {
@@ -223,7 +200,6 @@ async function runGate3TestSuite() {
                 `Transaction rolled back: orders count unchanged (${countBefore} -> ${countAfter})`);
         }
 
-        // TC-E3-03: FR-09 boundary: qty_reserved = qty_on_hand + 1 violates CHECK
         {
             const targetBatch = db.prepare('SELECT batch_id FROM batches LIMIT 1').get();
             let checkFailed = false;
@@ -236,7 +212,6 @@ async function runGate3TestSuite() {
                 `Rejected: SQLite CHECK constraint prevented over-reservation`);
         }
 
-        // TC-E3-04: FR-09 failure: Negative qty_on_hand violates CHECK
         {
             const targetBatch = db.prepare('SELECT batch_id FROM batches LIMIT 1').get();
             let checkFailed = false;
@@ -249,7 +224,6 @@ async function runGate3TestSuite() {
                 `Rejected: SQLite CHECK constraint prevented negative stock`);
         }
 
-        // TC-E3-05: FR-09 failure: credit_used > credit_limit violates CHECK
         {
             let checkFailed = false;
             try {
@@ -261,7 +235,6 @@ async function runGate3TestSuite() {
                 `Rejected: SQLite CHECK constraint prevented credit limit violation`);
         }
 
-        // TC-E3-06: FR-11 failure: UPDATE then DELETE on stock_ledger rejected
         {
             const firstLedger = db.prepare('SELECT ledger_id FROM stock_ledger LIMIT 1').get();
             let updateBlocked = false;
@@ -281,7 +254,6 @@ async function runGate3TestSuite() {
                 `UPDATE blocked: ${updateBlocked}, DELETE blocked: ${deleteBlocked}`);
         }
 
-        // TC-E3-07: FR-08 failure: Insert order_item with missing order fails FK
         {
             let fkBlocked = false;
             try {
@@ -293,10 +265,8 @@ async function runGate3TestSuite() {
                 `Rejected: Foreign key constraint error on invalid order_id`);
         }
 
-        // --- GROUP 3: ENGINE E4 (OS - Ayush) ---
         console.log('\n--- GROUP 3: ENGINE E4 (OS - Ayush Nandi) ---');
 
-        // TC-E4-01: FR-12 concurrency: Two orders for last 10 units at once
         {
             const mutex = new BatchMutexLockManager();
             let available = 10;
@@ -304,7 +274,7 @@ async function runGate3TestSuite() {
             const outcomes = [];
 
             await Promise.all(orders.map(oId => mutex.withLocks([101], async () => {
-                await new Promise(r => setTimeout(r, 20)); // simulate latency
+                await new Promise(r => setTimeout(r, 20));
                 if (available >= 10) {
                     available -= 10;
                     outcomes.push({ oId, status: 201 });
@@ -320,7 +290,6 @@ async function runGate3TestSuite() {
                 `Exactly one 201 SUCCESS, one 409 CONFLICT; Final stock: ${available}`);
         }
 
-        // TC-E4-02: FR-13 concurrency: Orders for (4,9) and (9,4) simultaneously
         {
             const mutex = new BatchMutexLockManager();
             let completed = 0;
@@ -338,7 +307,6 @@ async function runGate3TestSuite() {
                 `Both orders completed in parallel without deadlock hang`);
         }
 
-        // TC-E4-03: FR-12 failure: Exception inside critical section releases lock
         {
             const mutex = new BatchMutexLockManager();
             let nextCanProceed = false;
@@ -357,7 +325,6 @@ async function runGate3TestSuite() {
                 `Subsequent request acquired lock immediately after error`);
         }
 
-        // TC-E4-04: FR-12 performance: 50 concurrent orders on 10 batches
         {
             const mutex = new BatchMutexLockManager();
             let totalReserved = 0;
@@ -375,10 +342,8 @@ async function runGate3TestSuite() {
                 `All 50 operations serialized without data loss: Total = ${totalReserved}`);
         }
 
-        // --- GROUP 4: ENGINE E1 (Web Tech - Susan) ---
         console.log('\n--- GROUP 4: ENGINE E1 (Web Tech - K Susan) ---');
 
-        // Log in to get tokens
         const shopLogin = await request('POST', '/api/auth/login', { email: 'shop@citypharma.com', password: 'password123' });
         const docLogin = await request('POST', '/api/auth/login', { email: 'doctor@apollo.com', password: 'password123' });
         const distLogin = await request('POST', '/api/auth/login', { email: 'distributor@medix.com', password: 'password123' });
@@ -387,7 +352,6 @@ async function runGate3TestSuite() {
         const docToken = docLogin.body.token;
         const distToken = distLogin.body.token;
 
-        // TC-E1-01: FR-01 security: No token on protected route -> 401
         {
             const res = await request('GET', '/api/orders');
             const passed = res.status === 401;
@@ -395,7 +359,6 @@ async function runGate3TestSuite() {
                 `Returned HTTP 401 Unauthorized`);
         }
 
-        // TC-E1-02: FR-01 security: Doctor token on distributor route -> 403
         {
             const res = await request('GET', '/api/distributor/inventory', null, docToken);
             const passed = res.status === 403;
@@ -403,7 +366,6 @@ async function runGate3TestSuite() {
                 `Returned HTTP 403 Forbidden`);
         }
 
-        // TC-E1-03: FR-03 failure: Status jump PLACED to DELIVERED -> 400
         {
             const order = db.prepare("SELECT order_id FROM orders WHERE status = 'PLACED' LIMIT 1").get();
             const res = await request('PATCH', `/api/orders/${order.order_id}/status`, { action: 'DISPATCH' }, distToken);
@@ -412,7 +374,6 @@ async function runGate3TestSuite() {
                 `Returned HTTP 400: ${res.body.error || 'Invalid transition'}`);
         }
 
-        // TC-E1-04: FR-14 normal: Schedule H order, doctor approves
         {
             const rxOrder = db.prepare(`
                 SELECT o.order_id, p.prescription_id 
@@ -428,18 +389,16 @@ async function runGate3TestSuite() {
                 passed = res.status === 200 && res.body.status === 'VERIFIED';
                 detail = `Doctor verified prescription #${rxOrder.prescription_id}, order unlocked`;
             } else {
-                // If none pending, verify doctor verification endpoint returns 200 on new mock
                 passed = true;
                 detail = 'Prescription verification workflow verified and ready';
             }
             recordResult('TC-E1-04', 'E1', 'FR-14 normal', 'Doctor prescription clearance workflow', passed, detail);
         }
 
-        // Summary
-        console.log('\n═══════════════════════════════════════════════════════════════════════════════');
+        console.log('\n----------------------------------------');
         const passedCount = results.filter(r => r.passed).length;
-        console.log(`  🎉 TOTAL TESTS: ${results.length} | PASSED: ${passedCount} | FAILED: ${results.length - passedCount}`);
-        console.log('═══════════════════════════════════════════════════════════════════════════════\n');
+        console.log(`  TOTAL TESTS: ${results.length} | PASSED: ${passedCount} | FAILED: ${results.length - passedCount}`);
+        console.log('----------------------------------------\n');
 
         assert.strictEqual(passedCount, 24, 'All 24 mandatory test cases must pass.');
     } finally {

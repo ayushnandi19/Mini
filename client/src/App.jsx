@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Login from './pages/auth/Login';
+import ShopHome from './pages/shop/ShopHome';
 import ShopCatalog from './pages/shop/ShopCatalog';
 import OrderHistory from './pages/shop/OrderHistory';
 import CartModal from './pages/shop/CartModal';
@@ -14,35 +16,55 @@ export default function App() {
     const [activeTab, setActiveTab] = useState(() => {
         const path = window.location.pathname;
         if (path.includes('/distributor/orders')) return 'distributor-orders';
+        if (path.includes('/distributor/ledger')) return 'distributor-ledger';
         if (path.includes('/distributor')) return 'distributor-inventory';
         if (path.includes('/doctor')) return 'doctor';
         if (path.includes('/delivery')) return 'delivery';
         if (path.includes('/orders')) return 'orders';
-        return 'catalog';
+        if (path.includes('/catalog')) return 'catalog';
+        return 'home';
     });
 
     const [cart, setCart] = useState([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [creditInfo, setCreditInfo] = useState(null);
+    const [toast, setToast] = useState(null);
+    const [catalogFilter, setCatalogFilter] = useState({ search: '', category: '', nonce: 0 });
 
-    const loadCredit = async () => {
+    const notify = useCallback((message, type = 'success') => {
+        setToast({ message, type });
+    }, []);
+
+    useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(null), 4200);
+        return () => clearTimeout(t);
+    }, [toast]);
+
+    const loadCredit = useCallback(async () => {
         if (user && user.role === 'SHOP_OWNER') {
             try {
                 const res = await api.getMe();
                 setCreditInfo(res.credit);
             } catch (e) {
-                console.error(e);
+                const msg = e?.message || '';
+                if (msg.includes('token') || msg.includes('401') || msg.includes('403')) {
+                    clearStoredSession();
+                    setUser(null);
+                    setCreditInfo(null);
+                }
             }
         }
-    };
+    }, [user]);
 
     useEffect(() => {
         if (user) {
             const path = window.location.pathname;
             if (user.role === 'SHOP_OWNER') {
-                if (!['catalog', 'orders'].includes(activeTab)) setActiveTab('catalog');
+                if (!['home', 'catalog', 'orders'].includes(activeTab)) setActiveTab('home');
             } else if (user.role === 'DISTRIBUTOR') {
                 if (path.includes('/distributor/orders')) setActiveTab('distributor-orders');
+                else if (path.includes('/distributor/ledger')) setActiveTab('distributor-ledger');
                 else setActiveTab('distributor-inventory');
             } else if (user.role === 'DOCTOR') {
                 setActiveTab('doctor');
@@ -54,16 +76,17 @@ export default function App() {
         }
     }, [user]);
 
-    // Handle browser back/forward buttons
     useEffect(() => {
         const handlePopState = () => {
             const path = window.location.pathname;
             if (path.includes('/distributor/orders')) setActiveTab('distributor-orders');
+            else if (path.includes('/distributor/ledger')) setActiveTab('distributor-ledger');
             else if (path.includes('/distributor')) setActiveTab('distributor-inventory');
             else if (path.includes('/doctor')) setActiveTab('doctor');
             else if (path.includes('/delivery')) setActiveTab('delivery');
             else if (path.includes('/orders')) setActiveTab('orders');
-            else setActiveTab('catalog');
+            else if (path.includes('/catalog')) setActiveTab('catalog');
+            else setActiveTab('home');
         };
 
         window.addEventListener('popstate', handlePopState);
@@ -75,16 +98,23 @@ export default function App() {
         let path = '/';
         if (newTab === 'distributor-inventory') path = '/distributor/inventory';
         else if (newTab === 'distributor-orders') path = '/distributor/orders';
+        else if (newTab === 'distributor-ledger') path = '/distributor/ledger';
         else if (newTab === 'doctor') path = '/doctor/prescriptions';
         else if (newTab === 'orders') path = '/orders';
+        else if (newTab === 'catalog') path = '/catalog';
         else if (newTab === 'delivery') path = '/delivery';
-        else path = '/';
 
         window.history.pushState(null, '', path);
     };
 
+    const handleOpenCatalogFromHome = ({ search = '', category = '' } = {}) => {
+        setCatalogFilter({ search, category, nonce: Date.now() });
+        handleTabChange('catalog');
+    };
+
     const handleLoginSuccess = (loggedInUser) => {
         setUser(loggedInUser);
+        notify(`Signed in as ${loggedInUser.name}`, 'success');
     };
 
     const handleLogout = () => {
@@ -98,7 +128,7 @@ export default function App() {
     const handleOrderPlaced = (order) => {
         loadCredit();
         handleTabChange('orders');
-        alert(`🎉 Order #${order.orderId} placed successfully with FEFO batch allocation!`);
+        notify(`Order #${order.orderId} placed with FEFO batch allocation.`, 'success');
     };
 
     const handleReorderLoaded = (items) => {
@@ -120,7 +150,7 @@ export default function App() {
 
     return (
         <div>
-            <Navbar 
+            <Navbar
                 user={user}
                 onLogout={handleLogout}
                 activeTab={activeTab}
@@ -130,45 +160,79 @@ export default function App() {
             />
 
             <main>
+                {activeTab === 'home' && (
+                    <ShopHome
+                        user={user}
+                        creditInfo={creditInfo}
+                        cart={cart}
+                        setCart={setCart}
+                        onOpenCatalog={handleOpenCatalogFromHome}
+                        onOpenOrders={() => handleTabChange('orders')}
+                        onOpenCart={() => setIsCartOpen(true)}
+                        notify={notify}
+                    />
+                )}
+
                 {activeTab === 'catalog' && (
-                    <ShopCatalog 
+                    <ShopCatalog
                         cart={cart}
                         setCart={setCart}
                         openCart={() => setIsCartOpen(true)}
                         creditInfo={creditInfo}
-                        refreshCredit={loadCredit}
+                        initialFilter={catalogFilter}
+                        notify={notify}
                     />
                 )}
 
                 {activeTab === 'orders' && (
-                    <OrderHistory onReorderLoaded={handleReorderLoaded} />
+                    <OrderHistory onReorderLoaded={handleReorderLoaded} notify={notify} />
                 )}
 
                 {(activeTab === 'distributor-inventory' || activeTab === 'distributor') && (
-                    <DistributorDashboard key="dist-inv" initialSubTab="inventory" />
+                    <DistributorDashboard key="dist-inv" initialSubTab="inventory" notify={notify} />
                 )}
 
                 {activeTab === 'distributor-orders' && (
-                    <DistributorDashboard key="dist-ord" initialSubTab="orders" />
+                    <DistributorDashboard key="dist-ord" initialSubTab="orders" notify={notify} />
+                )}
+
+                {activeTab === 'distributor-ledger' && (
+                    <DistributorDashboard key="dist-led" initialSubTab="ledger" notify={notify} />
                 )}
 
                 {activeTab === 'doctor' && (
-                    <DoctorPortal />
+                    <DoctorPortal notify={notify} />
                 )}
 
                 {activeTab === 'delivery' && (
-                    <DeliveryDashboard />
+                    <DeliveryDashboard notify={notify} />
                 )}
             </main>
 
-            <CartModal 
+            <CartModal
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
                 cart={cart}
                 setCart={setCart}
                 onOrderPlaced={handleOrderPlaced}
                 creditInfo={creditInfo}
+                notify={notify}
             />
+
+            {toast && (
+                <div className={`toast-banner ${toast.type === 'error' ? 'error' : ''}`} role="status" aria-live="polite">
+                    {toast.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} color="#34d399" />}
+                    <span style={{ flex: 1 }}>{toast.message}</span>
+                    <button
+                        type="button"
+                        onClick={() => setToast(null)}
+                        aria-label="Dismiss notification"
+                        style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', opacity: 0.75, display: 'flex' }}
+                    >
+                        <X size={15} />
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

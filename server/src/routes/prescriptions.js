@@ -3,7 +3,6 @@ const router = express.Router();
 const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
-// GET /api/prescriptions - List all prescriptions pending review
 router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), (req, res) => {
     try {
         const query = `
@@ -27,7 +26,6 @@ router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), (req, r
 
         const prescriptions = db.prepare(query).all();
 
-        // Attach prescription items
         for (const p of prescriptions) {
             p.items = db.prepare(`
                 SELECT oi.quantity, m.name, m.generic_name
@@ -44,10 +42,9 @@ router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), (req, r
     }
 });
 
-// PUT /api/prescriptions/:id/verify - Approve or Reject Prescription
 router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) => {
     try {
-        const { status, notes } = req.body; // 'VERIFIED' or 'REJECTED'
+        const { status, notes } = req.body;
         const prescriptionId = req.params.id;
 
         if (!['VERIFIED', 'REJECTED'].includes(status)) {

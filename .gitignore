@@ -36,3 +36,5 @@ server/src/db/pharmacy.db
 Thumbs.db
 .vscode/
 .idea/
+.agents/
+skill-frontend-design-polished.zip

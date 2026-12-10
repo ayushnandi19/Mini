@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Truck, MapPin, KeyRound, CheckCircle, Navigation, Clock, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Truck, MapPin, KeyRound, CheckCircle, Navigation, ShieldCheck, RefreshCw, X } from 'lucide-react';
 import { api } from '../../services/api';
 
-export default function DeliveryDashboard() {
+export default function DeliveryDashboard({ notify }) {
     const [deliveries, setDeliveries] = useState([]);
     const [loading, setLoading] = useState(true);
     const [otpInputs, setOtpInputs] = useState({});
-    const [activeDemoOtps, setActiveDemoOtps] = useState({});
     const [statusMsg, setStatusMsg] = useState({});
     const [activeRoute, setActiveRoute] = useState(null);
 
@@ -29,19 +28,19 @@ export default function DeliveryDashboard() {
     const handleStartDelivery = async (orderId) => {
         try {
             await api.startDelivery(orderId);
+            notify?.(`Order #${orderId} marked Out for Delivery.`, 'success');
             loadDeliveries();
         } catch (err) {
-            alert(err.message);
+            notify?.(err.message, 'error');
         }
     };
 
     const handleGenerateOTP = async (orderId) => {
         try {
             const res = await api.generateDeliveryOTP(orderId);
-            setActiveDemoOtps(prev => ({ ...prev, [orderId]: res.demoOtp }));
             setStatusMsg(prev => ({
                 ...prev,
-                [orderId]: { type: 'info', text: `OTP transmitted via SMS: ${res.demoOtp}` }
+                [orderId]: { type: 'info', text: `Doorstep OTP generated & dispatched via SMS: ${res.demoOtp}` }
             }));
         } catch (err) {
             setStatusMsg(prev => ({
@@ -54,12 +53,12 @@ export default function DeliveryDashboard() {
     const handleVerifyOTP = async (orderId) => {
         const otp = otpInputs[orderId];
         if (!otp) {
-            alert('Please enter the OTP given by the medical shop owner.');
+            notify?.('Enter the 6-digit OTP provided by the pharmacy owner.', 'error');
             return;
         }
 
         try {
-            const res = await api.verifyDeliveryOTP(orderId, {
+            await api.verifyDeliveryOTP(orderId, {
                 otp,
                 latitude: 15.3647,
                 longitude: 75.1240,
@@ -68,9 +67,9 @@ export default function DeliveryDashboard() {
 
             setStatusMsg(prev => ({
                 ...prev,
-                [orderId]: { type: 'success', text: '✅ Delivery Verified & Stock Dispensed!' }
+                [orderId]: { type: 'success', text: 'OTP verified. Stock dispensed & Proof-of-Delivery recorded.' }
             }));
-
+            notify?.(`Order #${orderId} delivered and dispensed cleanly.`, 'success');
             loadDeliveries();
         } catch (err) {
             setStatusMsg(prev => ({
@@ -85,149 +84,192 @@ export default function DeliveryDashboard() {
             const data = await api.getDeliveryRoute(orderId);
             setActiveRoute(data);
         } catch (err) {
-            alert(err.message);
+            notify?.(err.message, 'error');
         }
     };
 
     return (
         <div className="container">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div className="page-header">
                 <div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Delivery Logistics & Doorstep OTP</h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Secure proof of delivery with GPS verification</p>
+                    <span className="page-eyebrow">
+                        <Truck size={13} /> Sliding-Window OTP Handover
+                    </span>
+                    <h1 className="page-title">Delivery Logistics &amp; Doorstep OTP</h1>
+                    <p className="page-subtitle">
+                        Single-use replay-proof OTP verification with GPS handover coordinates.
+                    </p>
                 </div>
-                <button className="btn btn-outline btn-sm" onClick={loadDeliveries}>🔄 Refresh</button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={loadDeliveries}>
+                    <RefreshCw size={14} /> Refresh
+                </button>
             </div>
 
             {loading ? (
-                <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading deliveries...</div>
+                <div className="card" style={{ textAlign: 'center', padding: '3.5rem', color: 'var(--ink-muted)' }}>
+                    Loading assigned dispatches...
+                </div>
             ) : deliveries.length === 0 ? (
-                <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-                    <Truck size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
-                    <h3>No active delivery assignments</h3>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Dispatched orders will appear here automatically.</p>
+                <div className="card" style={{ textAlign: 'center', padding: '3.5rem 1.5rem' }}>
+                    <Truck size={44} style={{ margin: '0 auto 0.85rem', opacity: 0.35, color: 'var(--ink-muted)' }} />
+                    <h3 style={{ fontSize: '1.1rem', marginBottom: '0.25rem' }}>No active delivery assignments</h3>
+                    <p style={{ color: 'var(--ink-muted)', fontSize: '0.88rem' }}>
+                        Dispatched orders from the distributor queue will appear here automatically.
+                    </p>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
                     {deliveries.map(del => {
                         const isDelivered = del.delivery_status === 'DELIVERED';
                         const inTransit = del.delivery_status === 'IN_TRANSIT';
                         const msg = statusMsg[del.order_id];
 
                         return (
-                            <div key={del.delivery_id} className="card" style={{ background: isDelivered ? '#fcfdfc' : 'white', borderColor: isDelivered ? '#bbf7d0' : 'var(--border)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-                                    <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-                                        <div style={{ padding: '0.65rem', background: isDelivered ? '#dcfce7' : '#e0f2fe', borderRadius: 8, color: isDelivered ? '#16a34a' : '#0284c7' }}>
-                                            <Truck size={24} />
+                            <article
+                                key={del.delivery_id}
+                                className="card"
+                                style={{
+                                    borderLeft: `4px solid ${isDelivered ? 'var(--success)' : inTransit ? 'var(--info)' : 'var(--warning)'}`
+                                }}
+                            >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.9rem' }}>
+                                    <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+                                        <div style={{
+                                            padding: '0.65rem',
+                                            background: isDelivered ? 'var(--success-soft)' : 'var(--info-soft)',
+                                            borderRadius: 10,
+                                            color: isDelivered ? 'var(--success)' : 'var(--info)'
+                                        }}>
+                                            <Truck size={22} />
                                         </div>
                                         <div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
-                                                <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>Order #{del.order_id}</h3>
-                                                <span className={`badge ${isDelivered ? 'badge-success' : inTransit ? 'badge-primary' : 'badge-warning'}`}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
+                                                <h3 className="mono" style={{ fontSize: '1.08rem', fontWeight: 700 }}>Order #{del.order_id}</h3>
+                                                <span className={`badge ${isDelivered ? 'badge-success' : inTransit ? 'badge-info' : 'badge-warning'}`}>
                                                     {del.delivery_status}
                                                 </span>
-                                                <span className="badge badge-secondary">{del.payment_mode}</span>
+                                                <span className="badge badge-mono badge-secondary">{del.payment_mode}</span>
                                             </div>
 
-                                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>{del.shop_name || del.shop_owner_name}</div>
-                                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
-                                                <MapPin size={14} /> {del.delivery_address || 'Hubli City Centre'}
+                                            <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                                                {del.shop_name || del.shop_owner_name}
                                             </div>
-                                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                                                Contact: <strong>{del.shop_phone}</strong>
+                                            <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
+                                                <MapPin size={13} /> {del.delivery_address || 'Hubballi City Centre'}
+                                            </div>
+                                            <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
+                                                Contact: <strong className="mono">{del.shop_phone || 'N/A'}</strong>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div style={{ textAlign: 'right' }}>
-                                        <div style={{ fontSize: '1.25rem', fontWeight: 800 }}>₹{del.total_amount.toFixed(2)}</div>
-                                        <button className="btn btn-outline btn-sm" style={{ marginTop: '0.5rem' }} onClick={() => viewRoute(del.order_id)}>
-                                            <Navigation size={14} /> View Route & Map
+                                        <div className="mono" style={{ fontSize: '1.22rem', fontWeight: 700 }}>
+                                            ₹{Number(del.total_amount).toFixed(2)}
+                                        </div>
+                                        <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: '0.45rem' }} onClick={() => viewRoute(del.order_id)}>
+                                            <Navigation size={13} /> Route &amp; GPS
                                         </button>
                                     </div>
                                 </div>
 
                                 {msg && (
-                                    <div className={`alert ${msg.type === 'success' ? 'alert-success' : msg.type === 'error' ? 'alert-danger' : 'alert-info'}`} style={{ padding: '0.5rem 0.75rem', fontSize: '0.8rem' }}>
+                                    <div
+                                        className={`alert ${msg.type === 'success' ? 'alert-success' : msg.type === 'error' ? 'alert-danger' : 'alert-info'}`}
+                                        style={{ marginBottom: '0.9rem', fontSize: '0.82rem' }}
+                                    >
                                         {msg.text}
                                     </div>
                                 )}
 
-                                {/* Delivery Action Controls */}
-                                <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                                <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                                     {isDelivered ? (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#16a34a', fontWeight: 700, fontSize: '0.85rem' }}>
-                                            <CheckCircle size={18} /> Delivery Completed & Proof-of-Delivery recorded at {new Date(del.delivered_at).toLocaleTimeString()}
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--success)', fontWeight: 600, fontSize: '0.85rem' }}>
+                                            <CheckCircle size={17} /> Delivery Completed &amp; Proof-of-Delivery logged at{' '}
+                                            <span className="mono">{new Date(del.delivered_at).toLocaleTimeString()}</span>
                                         </div>
                                     ) : (
                                         <>
-                                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                                                 {!inTransit && (
-                                                    <button className="btn btn-primary btn-sm" onClick={() => handleStartDelivery(del.order_id)}>
-                                                        🚀 Mark Out for Delivery
+                                                    <button type="button" className="btn btn-primary btn-sm" onClick={() => handleStartDelivery(del.order_id)}>
+                                                        Mark Out for Delivery
                                                     </button>
                                                 )}
-                                                <button className="btn btn-outline btn-sm" onClick={() => handleGenerateOTP(del.order_id)}>
+                                                <button type="button" className="btn btn-outline btn-sm" onClick={() => handleGenerateOTP(del.order_id)}>
                                                     <KeyRound size={14} /> Send Doorstep OTP
                                                 </button>
                                             </div>
 
-                                            {/* OTP Entry */}
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                <input 
-                                                    className="input" 
-                                                    style={{ width: '130px', padding: '0.35rem 0.65rem', textAlign: 'center', fontWeight: 800, letterSpacing: '2px' }}
+                                                <input
+                                                    className="input mono"
+                                                    style={{ width: '138px', padding: '0.4rem 0.65rem', textAlign: 'center', fontWeight: 700, letterSpacing: '2px' }}
                                                     placeholder="6-digit OTP"
                                                     maxLength={6}
                                                     value={otpInputs[del.order_id] || ''}
                                                     onChange={e => setOtpInputs({ ...otpInputs, [del.order_id]: e.target.value })}
+                                                    aria-label={`Enter OTP for order ${del.order_id}`}
                                                 />
-                                                <button className="btn btn-success btn-sm" onClick={() => handleVerifyOTP(del.order_id)}>
-                                                    <ShieldCheck size={14} /> Verify & Deliver
+                                                <button type="button" className="btn btn-success btn-sm" onClick={() => handleVerifyOTP(del.order_id)}>
+                                                    <ShieldCheck size={14} /> Verify &amp; Deliver
                                                 </button>
                                             </div>
                                         </>
                                     )}
                                 </div>
-                            </div>
+                            </article>
                         );
                     })}
                 </div>
             )}
 
-            {/* Delivery Route Modal */}
             {activeRoute && (
                 <div className="modal-overlay" onClick={() => setActiveRoute(null)}>
                     <div className="modal-content" onClick={e => e.stopPropagation()}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                <Navigation size={20} color="var(--primary)" />
-                                <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Delivery Route Navigation</h3>
+                                <Navigation size={19} color="var(--accent)" />
+                                <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Dispatch Route Blueprint</h3>
                             </div>
-                            <button className="btn btn-outline btn-sm" onClick={() => setActiveRoute(null)}>✕</button>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setActiveRoute(null)} aria-label="Close">
+                                <X size={15} />
+                            </button>
                         </div>
 
-                        <div className="card" style={{ background: '#f8fafc', marginBottom: '1rem' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                                <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Distance:</span>
-                                <strong>{activeRoute.distanceKm}</strong>
+                        <div className="card" style={{ background: 'var(--surface-canvas)', marginBottom: '1rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.45rem', fontSize: '0.85rem' }}>
+                                <span style={{ color: 'var(--ink-muted)' }}>Route Distance</span>
+                                <strong className="mono">{activeRoute.distanceKm}</strong>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                                <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Estimated Travel Time:</span>
-                                <strong>{activeRoute.estimatedTimeMin}</strong>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.6rem', fontSize: '0.85rem' }}>
+                                <span style={{ color: 'var(--ink-muted)' }}>Estimated Transit</span>
+                                <strong className="mono">{activeRoute.estimatedTimeMin}</strong>
                             </div>
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.5rem', fontSize: '0.85rem' }}>
-                                <div><strong>From:</strong> {activeRoute.origin.label}</div>
-                                <div style={{ marginTop: '0.35rem' }}><strong>To:</strong> {activeRoute.destination.label}</div>
+                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.6rem', fontSize: '0.84rem' }}>
+                                <div><strong>Origin:</strong> {activeRoute.origin.label}</div>
+                                <div style={{ marginTop: '0.35rem' }}><strong>Destination:</strong> {activeRoute.destination.label}</div>
                             </div>
                         </div>
 
-                        {/* Visual Route Blueprint */}
-                        <div style={{ height: '180px', background: '#e2e8f0', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '0.5rem', border: '1px dashed #94a3b8' }}>
-                            <MapPin size={32} color="#0284c7" />
-                            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155' }}>Hubli Navigation Map Engine Active</div>
-                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>GPS Coordinates: {activeRoute.destination.lat}, {activeRoute.destination.lng}</div>
+                        <div style={{
+                            height: '165px',
+                            background: 'var(--accent-soft)',
+                            borderRadius: 'var(--radius-sm)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexDirection: 'column',
+                            gap: '0.45rem',
+                            border: '1px dashed var(--accent-border)'
+                        }}>
+                            <MapPin size={30} color="var(--accent)" />
+                            <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                                Hubballi GPS Telemetry Active
+                            </div>
+                            <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                                {activeRoute.destination.lat}, {activeRoute.destination.lng}
+                            </div>
                         </div>
                     </div>
                 </div>

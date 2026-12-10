@@ -5,13 +5,10 @@ const isWin = process.platform === 'win32';
 const npxCmd = isWin ? 'npx.cmd' : 'npx';
 const nodeCmd = 'node';
 
-console.log('\x1b[36m%s\x1b[0m', '═══════════════════════════════════════════════════════════════');
-console.log('\x1b[36m%s\x1b[0m', '  🚀 Starting Team 16 PharmaFlow Full-Stack Environment        ');
-console.log('\x1b[36m%s\x1b[0m', '  Backend:  http://localhost:5000                              ');
-console.log('\x1b[36m%s\x1b[0m', '  Frontend: http://localhost:5173                              ');
-console.log('\x1b[36m%s\x1b[0m', '═══════════════════════════════════════════════════════════════\n');
+console.log('Starting PharmaFlow dev environment');
+console.log('Backend:  http://localhost:5000');
+console.log('Frontend: http://localhost:5173\n');
 
-// 1. Start Server
 const server = spawn(nodeCmd, ['--watch', 'src/server.js'], {
     cwd: path.resolve(__dirname, 'server'),
     stdio: 'pipe',
@@ -19,14 +16,13 @@ const server = spawn(nodeCmd, ['--watch', 'src/server.js'], {
 });
 
 server.stdout.on('data', (data) => {
-    process.stdout.write(`\x1b[34m[SERVER]\x1b[0m ${data}`);
+    process.stdout.write(`[SERVER] ${data}`);
 });
 
 server.stderr.on('data', (data) => {
-    process.stderr.write(`\x1b[31m[SERVER ERROR]\x1b[0m ${data}`);
+    process.stderr.write(`[SERVER ERROR] ${data}`);
 });
 
-// 2. Start Client (Vite)
 const client = spawn(npxCmd, ['vite'], {
     cwd: path.resolve(__dirname, 'client'),
     stdio: 'pipe',
@@ -34,11 +30,11 @@ const client = spawn(npxCmd, ['vite'], {
 });
 
 client.stdout.on('data', (data) => {
-    process.stdout.write(`\x1b[32m[CLIENT]\x1b[0m ${data}`);
+    process.stdout.write(`[CLIENT] ${data}`);
 });
 
 client.stderr.on('data', (data) => {
-    process.stderr.write(`\x1b[33m[CLIENT WARN]\x1b[0m ${data}`);
+    process.stderr.write(`[CLIENT WARN] ${data}`);
 });
 
 function cleanup() {

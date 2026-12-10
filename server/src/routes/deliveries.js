@@ -4,7 +4,6 @@ const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 const { globalOTPManager } = require('../engines/dsa/otpManager');
 
-// GET /api/deliveries - List deliveries (for DELIVERY_AGENT or DISTRIBUTOR)
 router.get('/', authenticateToken, (req, res) => {
     try {
         const query = `
@@ -39,7 +38,6 @@ router.get('/', authenticateToken, (req, res) => {
     }
 });
 
-// POST /api/deliveries/:orderId/start - Mark Out for Delivery
 router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
     try {
         const orderId = req.params.orderId;
@@ -52,7 +50,6 @@ router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 
         db.prepare("UPDATE deliveries SET status = 'IN_TRANSIT' WHERE order_id = ?").run(orderId);
         db.prepare("UPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = ?").run(orderId);
 
-        // Send SMS
         const user = db.prepare(`
             SELECT u.phone FROM users u 
             JOIN orders o ON u.user_id = o.user_id 
@@ -77,7 +74,6 @@ router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 
     }
 });
 
-// POST /api/deliveries/:orderId/otp - Trigger delivery verification OTP
 router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
     try {
         const orderId = req.params.orderId;
@@ -89,7 +85,6 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
 
         const { otp, expiresAt } = globalOTPManager.generateOTP(orderId);
 
-        // Fetch customer phone number
         const user = db.prepare(`
             SELECT u.phone, u.name FROM users u
             JOIN orders o ON u.user_id = o.user_id
@@ -98,7 +93,6 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
 
         const phone = user ? user.phone : '+91 9876543210';
 
-        // Mock SMS transmission
         db.prepare(`
             INSERT INTO sms_log (order_id, stage, phone, message, status)
             VALUES (?, 'OTP_GENERATED', ?, ?, 'SENT')
@@ -112,7 +106,6 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
             message: 'OTP generated and transmitted via SMS to shop owner.',
             orderId,
             expiresAt,
-            // For viva / developer testing ease, return otp in response payload:
             demoOtp: otp
         });
     } catch (err) {
@@ -121,7 +114,6 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
     }
 });
 
-// POST /api/deliveries/:orderId/verify - Doorstep OTP verification & Proof of Delivery
 router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
     try {
         const orderId = req.params.orderId;
@@ -136,31 +128,25 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
             return res.status(404).json({ error: 'Delivery record not found.' });
         }
 
-        // Verify with OTPManager (Engine E2)
         const verifyResult = globalOTPManager.verifyOTP(orderId, otp);
         if (!verifyResult.valid) {
             return res.status(400).json({ error: verifyResult.reason });
         }
 
-        // Execute ACID Dispense & Proof Transaction (Engine E3)
         const completeDelivery = db.transaction(() => {
-            // 1. Update delivery status
             db.prepare(`
                 UPDATE deliveries 
                 SET status = 'DELIVERED', delivered_at = CURRENT_TIMESTAMP
                 WHERE order_id = ?
             `).run(orderId);
 
-            // 2. Insert append-only delivery proof
             const proofRes = db.prepare(`
                 INSERT INTO delivery_proof (delivery_id, latitude, longitude, otp_confirmed, receiver_name)
                 VALUES (?, ?, ?, 1, ?)
             `).run(delivery.delivery_id, latitude, longitude, receiverName);
 
-            // 3. Mark order as DELIVERED
             db.prepare("UPDATE orders SET status = 'DELIVERED' WHERE order_id = ?").run(orderId);
 
-            // 4. Convert reservations to permanent stock deduction (DISPENSE)
             const reservations = db.prepare(`
                 SELECT r.reservation_id, r.batch_id, r.quantity, b.batch_no
                 FROM reservations r
@@ -195,7 +181,6 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
 
             db.prepare("UPDATE reservations SET status = 'DISPENSED' WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)").run(orderId);
 
-            // Send Delivered SMS
             const user = db.prepare(`
                 SELECT u.phone FROM users u 
                 JOIN orders o ON u.user_id = o.user_id 
@@ -230,7 +215,6 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
     }
 });
 
-// GET /api/deliveries/:orderId/route - Navigation and Shop Coordinates
 router.get('/:orderId/route', authenticateToken, (req, res) => {
     try {
         const orderId = req.params.orderId;
@@ -245,7 +229,6 @@ router.get('/:orderId/route', authenticateToken, (req, res) => {
             return res.status(404).json({ error: 'Order not found.' });
         }
 
-        // Mock Hubli route coordinates
         res.json({
             orderId,
             shopName: order.shop_name,

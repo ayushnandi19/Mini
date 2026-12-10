@@ -1,110 +1,164 @@
 import React from 'react';
-import { Pill, ShoppingCart, User, LogOut, Package, Truck, Stethoscope, Layers, ClipboardList } from 'lucide-react';
+import { Pill, ShoppingCart, LogOut, Package, Truck, Stethoscope, Layers, BarChart3, Home } from 'lucide-react';
 
 export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCount, openCart }) {
     if (!user) return null;
 
-    const roleBadges = {
-        SHOP_OWNER: { label: 'Shop Owner (Retailer)', color: 'badge-primary' },
-        DISTRIBUTOR: { label: 'Distributor (Warehouse Admin)', color: 'badge-warning' },
-        DOCTOR: { label: 'Registered Doctor', color: 'badge-success' },
-        DELIVERY_AGENT: { label: 'Delivery Executive', color: 'badge-secondary' }
+    const roleMeta = {
+        SHOP_OWNER: { label: 'Shop Owner', badgeClass: 'badge-primary' },
+        DISTRIBUTOR: { label: 'Distributor', badgeClass: 'badge-warning' },
+        DOCTOR: { label: 'Physician', badgeClass: 'badge-success' },
+        DELIVERY_AGENT: { label: 'Fleet Agent', badgeClass: 'badge-info' }
     };
 
-    const currentBadge = roleBadges[user.role] || { label: user.role, color: 'badge-secondary' };
+    const currentRole = roleMeta[user.role] || { label: user.role, badgeClass: 'badge-secondary' };
+    const cleanWords = (user.name || 'User')
+        .replace(/^(M\/S|Dr\.?)\s+/i, '')
+        .replace(/[^a-zA-Z\s]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+    const initials = (cleanWords.length >= 2
+        ? cleanWords[0][0] + cleanWords[1][0]
+        : (cleanWords[0] || 'U').slice(0, 2)
+    ).toUpperCase();
+    const displayName = user.name?.startsWith('M/S')
+        ? 'Shivasagar'
+        : (user.name || 'User').split('(')[0].trim().split(/\s+/)[0];
+
+    const goHome = () => {
+        if (user.role === 'DISTRIBUTOR') setActiveTab('distributor-inventory');
+        else if (user.role === 'DOCTOR') setActiveTab('doctor');
+        else if (user.role === 'DELIVERY_AGENT') setActiveTab('delivery');
+        else setActiveTab('home');
+    };
 
     return (
         <header className="navbar">
             <div className="nav-container">
-                <div className="brand" onClick={() => setActiveTab(user.role === 'DISTRIBUTOR' ? 'distributor-inventory' : user.role === 'DOCTOR' ? 'doctor' : 'catalog')} style={{ cursor: 'pointer' }}>
-                    <Pill size={26} />
-                    <span>PharmaOrder <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#64748b' }}>Team 16</span></span>
-                </div>
+                <button type="button" className="brand" onClick={goHome}>
+                    <div className="brand-mark">
+                        <Pill size={19} />
+                    </div>
+                    <div>
+                        <div className="brand-title">PharmaFlow</div>
+                        <div className="brand-sub">Shivasagar ERP • Team 16</div>
+                    </div>
+                </button>
 
-                <div className="nav-links">
-                    {/* Navigation items based on role */}
+                <nav className="nav-center" aria-label="Workspace navigation">
                     {user.role === 'SHOP_OWNER' && (
                         <>
-                            <button 
-                                className={`btn ${activeTab === 'catalog' ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                            <button
+                                type="button"
+                                className={`nav-tab ${activeTab === 'home' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('home')}
+                            >
+                                <Home size={15} /> Home
+                            </button>
+                            <button
+                                type="button"
+                                className={`nav-tab ${activeTab === 'catalog' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('catalog')}
                             >
-                                <Pill size={16} /> Catalog
+                                <Pill size={15} /> Catalog
                             </button>
-                            <button 
-                                className={`btn ${activeTab === 'orders' ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                            <button
+                                type="button"
+                                className={`nav-tab ${activeTab === 'orders' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('orders')}
                             >
-                                <Package size={16} /> My Orders
-                            </button>
-                            <button className="btn btn-outline btn-sm" onClick={openCart} style={{ position: 'relative' }}>
-                                <ShoppingCart size={16} /> Cart
-                                {cartCount > 0 && (
-                                    <span style={{
-                                        position: 'absolute',
-                                        top: -6,
-                                        right: -6,
-                                        background: '#dc2626',
-                                        color: 'white',
-                                        borderRadius: '9999px',
-                                        padding: '0.1rem 0.45rem',
-                                        fontSize: '0.7rem',
-                                        fontWeight: 700
-                                    }}>
-                                        {cartCount}
-                                    </span>
-                                )}
+                                <Package size={15} /> Orders
                             </button>
                         </>
                     )}
 
                     {user.role === 'DISTRIBUTOR' && (
                         <>
-                            <button 
-                                className={`btn ${activeTab === 'distributor-inventory' || activeTab === 'distributor' ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                            <button
+                                type="button"
+                                className={`nav-tab ${activeTab === 'distributor-inventory' || activeTab === 'distributor' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('distributor-inventory')}
                             >
-                                <Layers size={16} /> Inventory (/distributor/inventory)
+                                <Layers size={15} /> Inventory & Lots
                             </button>
-                            <button 
-                                className={`btn ${activeTab === 'distributor-orders' ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                            <button
+                                type="button"
+                                className={`nav-tab ${activeTab === 'distributor-orders' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('distributor-orders')}
                             >
-                                <Package size={16} /> Orders Queue (/distributor/orders)
+                                <Package size={15} /> Dispatch Queue
+                            </button>
+                            <button
+                                type="button"
+                                className={`nav-tab ${activeTab === 'distributor-ledger' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('distributor-ledger')}
+                            >
+                                <BarChart3 size={15} /> Audit Ledger
                             </button>
                         </>
                     )}
 
                     {user.role === 'DOCTOR' && (
-                        <>
-                            <button 
-                                className={`btn ${activeTab === 'doctor' ? 'btn-primary' : 'btn-outline'} btn-sm`}
-                                onClick={() => setActiveTab('doctor')}
-                            >
-                                <Stethoscope size={16} /> Prescriptions (/doctor/prescriptions)
-                            </button>
-                        </>
+                        <button
+                            type="button"
+                            className={`nav-tab ${activeTab === 'doctor' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('doctor')}
+                        >
+                            <Stethoscope size={15} /> Rx Clearance Desk
+                        </button>
                     )}
 
                     {user.role === 'DELIVERY_AGENT' && (
-                        <>
-                            <button 
-                                className={`btn ${activeTab === 'delivery' ? 'btn-primary' : 'btn-outline'} btn-sm`}
-                                onClick={() => setActiveTab('delivery')}
-                            >
-                                <Truck size={16} /> Deliveries & OTP
-                            </button>
-                        </>
+                        <button
+                            type="button"
+                            className={`nav-tab ${activeTab === 'delivery' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('delivery')}
+                        >
+                            <Truck size={15} /> Deliveries & OTP Proof
+                        </button>
+                    )}
+                </nav>
+
+                <div className="nav-actions">
+                    {user.role === 'SHOP_OWNER' && (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={openCart}>
+                            <ShoppingCart size={15} />
+                            <span>Cart</span>
+                            {cartCount > 0 && (
+                                <span
+                                    className="mono"
+                                    style={{
+                                        background: 'rgba(255,255,255,0.22)',
+                                        padding: '0.05rem 0.42rem',
+                                        borderRadius: '9999px',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 700
+                                    }}
+                                >
+                                    {cartCount}
+                                </span>
+                            )}
+                        </button>
                     )}
 
-                    {/* Role & Profile Info */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: '0.5rem' }}>
-                        <span className={`badge ${currentBadge.color}`}>{currentBadge.label}</span>
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{user.name.split(' ')[0]}</span>
-                        <button className="btn btn-outline btn-sm" onClick={onLogout} title="Log Out">
-                            <LogOut size={16} />
-                        </button>
+                    <div className="user-pill">
+                        <div className="user-avatar" aria-hidden="true">{initials}</div>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                            {displayName}
+                        </span>
+                        <span className={`badge ${currentRole.badgeClass}`}>{currentRole.label}</span>
                     </div>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={onLogout}
+                        title="Sign out"
+                        aria-label="Sign out"
+                    >
+                        <LogOut size={15} />
+                    </button>
                 </div>
             </div>
         </header>

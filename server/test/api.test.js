@@ -35,7 +35,7 @@ function makeRequest(method, path, body = null, token = null) {
 }
 
 async function runTests() {
-    console.log('🧪 Starting Automated Backend & Algorithm Tests...');
+    console.log('Starting Automated Backend & Algorithm Tests...');
     seedDatabase();
 
     await new Promise(resolve => {
@@ -44,7 +44,6 @@ async function runTests() {
     console.log(`Test server running on port ${PORT}`);
 
     try {
-        // Test 1: Algorithm E2 - FEFO Merge Sort Test
         console.log('\n--- 1. Testing FEFO Merge Sort Algorithm ---');
         const testBatches = [
             { batch_id: 1, batch_no: 'B3', expiry_date: '2027-12-01', qty_on_hand: 50, qty_reserved: 0 },
@@ -56,9 +55,8 @@ async function runTests() {
         assert.strictEqual(sorted[0].batch_no, 'B1', 'B1 should be first (earliest expiry)');
         assert.strictEqual(sorted[1].batch_no, 'B2', 'B2 should be second');
         assert.strictEqual(sorted[2].batch_no, 'B3', 'B3 should be last');
-        console.log('✅ FEFO Merge Sort correctly sorted batches by earliest expiry date.');
+        console.log('[OK] FEFO Merge Sort correctly sorted batches by earliest expiry date.');
 
-        // Test 2: Allocation across multiple batches
         const alloc = allocateBatchesFEFO(testBatches, 50);
         assert.strictEqual(alloc.success, true);
         assert.strictEqual(alloc.allocations.length, 2);
@@ -66,43 +64,39 @@ async function runTests() {
         assert.strictEqual(alloc.allocations[0].quantity, 30);
         assert.strictEqual(alloc.allocations[1].batch_no, 'B2');
         assert.strictEqual(alloc.allocations[1].quantity, 20);
-        console.log('✅ Greedy FEFO Allocation took 30 from B1 and remaining 20 from B2 as expected.');
+        console.log('[OK] Greedy FEFO Allocation took 30 from B1 and remaining 20 from B2 as expected.');
 
-        // Test 3: API Health Check
         console.log('\n--- 2. Testing API Endpoints ---');
         const health = await makeRequest('GET', '/api/health');
         assert.strictEqual(health.status, 200);
         assert.strictEqual(health.data.status, 'UP');
-        console.log('✅ Health check passed.');
+        console.log('[OK] Health check passed.');
 
-        // Test 4: Auth Login for all roles
         const shopLogin = await makeRequest('POST', '/api/auth/login', { email: 'shop@citypharma.com', password: 'password123' });
         assert.strictEqual(shopLogin.status, 200);
         const shopToken = shopLogin.data.token;
-        console.log('✅ Shop Owner login passed.');
+        console.log('[OK] Shop Owner login passed.');
 
         const distLogin = await makeRequest('POST', '/api/auth/login', { email: 'distributor@medix.com', password: 'password123' });
         assert.strictEqual(distLogin.status, 200);
         const distToken = distLogin.data.token;
-        console.log('✅ Distributor login passed.');
+        console.log('[OK] Distributor login passed.');
 
         const docLogin = await makeRequest('POST', '/api/auth/login', { email: 'doctor@apollo.com', password: 'password123' });
         assert.strictEqual(docLogin.status, 200);
         const docToken = docLogin.data.token;
-        console.log('✅ Doctor login passed.');
+        console.log('[OK] Doctor login passed.');
 
         const delLogin = await makeRequest('POST', '/api/auth/login', { email: 'delivery@express.com', password: 'password123' });
         assert.strictEqual(delLogin.status, 200);
         const delToken = delLogin.data.token;
-        console.log('✅ Delivery Agent login passed.');
+        console.log('[OK] Delivery Agent login passed.');
 
-        // Test 5: Fetch Catalog
         const medsRes = await makeRequest('GET', '/api/medicines', null, shopToken);
         assert.strictEqual(medsRes.status, 200);
         assert(medsRes.data.length >= 8);
-        console.log(`✅ Fetched medicine catalog: ${medsRes.data.length} medicines available.`);
+        console.log(`[OK] Fetched medicine catalog: ${medsRes.data.length} medicines available.`);
 
-        // Test 6: Create New Medicine (POST /api/medicines)
         console.log('\n--- 3. Testing Distributor Inventory & Mutex APIs ---');
         const createMedRes = await makeRequest('POST', '/api/medicines', {
             name: 'Ibuprofen 400mg Film-Coated',
@@ -115,9 +109,8 @@ async function runTests() {
         }, distToken);
         assert.strictEqual(createMedRes.status, 201);
         const createdMedId = createMedRes.data.medicineId;
-        console.log(`✅ POST /api/medicines: Created medicine ID #${createdMedId} (${createMedRes.data.medicine.name}).`);
+        console.log(`[OK] POST /api/medicines: Created medicine ID #${createdMedId} (${createMedRes.data.medicine.name}).`);
 
-        // Test 7: Add Batch to Medicine (POST /api/inventory/batches)
         const addBatchRes = await makeRequest('POST', '/api/inventory/batches', {
             medicine_id: createdMedId,
             batch_no: 'IBU-2027-T1',
@@ -126,24 +119,22 @@ async function runTests() {
         }, distToken);
         assert.strictEqual(addBatchRes.status, 201);
         const createdBatchId = addBatchRes.data.batchId;
-        console.log(`✅ POST /api/inventory/batches: Added batch #${createdBatchId} (IBU-2027-T1) with 150 units.`);
+        console.log(`[OK] POST /api/inventory/batches: Added batch #${createdBatchId} (IBU-2027-T1) with 150 units.`);
 
-        // Test 8: Restock Batch with Mutex Lock (PUT /api/inventory/batches/:id)
         const restockRes = await makeRequest('PUT', `/api/inventory/batches/${createdBatchId}`, {
             quantity: 50,
             notes: 'Restock test under Mutex Lock'
         }, distToken);
         assert.strictEqual(restockRes.status, 200);
         assert.strictEqual(restockRes.data.batch.qty_on_hand, 200);
-        console.log(`✅ PUT /api/inventory/batches/${createdBatchId}: Restocked by +50 units (New on-hand: ${restockRes.data.batch.qty_on_hand}) under Mutex Lock.`);
+        console.log(`[OK] PUT /api/inventory/batches/${createdBatchId}: Restocked by +50 units (New on-hand: ${restockRes.data.batch.qty_on_hand}) under Mutex Lock.`);
 
-        // Test 9: Doctor Prescription Workflow (GET /api/prescriptions and PUT /api/prescriptions/:id/verify)
         console.log('\n--- 4. Testing Doctor Verification Screen Workflow ---');
         const rxListRes = await makeRequest('GET', '/api/prescriptions', null, docToken);
         assert.strictEqual(rxListRes.status, 200);
         const pendingRx = rxListRes.data.find(r => r.prescription_status === 'PENDING');
         assert(pendingRx, 'There should be a seeded pending prescription for verification');
-        console.log(`✅ GET /api/prescriptions: Retrieved ${rxListRes.data.length} prescriptions. Found pending Rx #${pendingRx.prescription_id} for Order #${pendingRx.order_id}.`);
+        console.log(`[OK] GET /api/prescriptions: Retrieved ${rxListRes.data.length} prescriptions. Found pending Rx #${pendingRx.prescription_id} for Order #${pendingRx.order_id}.`);
 
         const verifyRxRes = await makeRequest('PUT', `/api/prescriptions/${pendingRx.prescription_id}/verify`, {
             status: 'VERIFIED',
@@ -151,9 +142,8 @@ async function runTests() {
         }, docToken);
         assert.strictEqual(verifyRxRes.status, 200);
         assert.strictEqual(verifyRxRes.data.status, 'VERIFIED');
-        console.log(`✅ PUT /api/prescriptions/${pendingRx.prescription_id}/verify: Prescription successfully APPROVED.`);
+        console.log(`[OK] PUT /api/prescriptions/${pendingRx.prescription_id}/verify: Prescription successfully APPROVED.`);
 
-        // Test 10: Place an Order with Real Medicine
         console.log('\n--- 5. Testing Order Lifecycle & Concurrency ---');
         const testMed = medsRes.data.find(m => m.available_stock >= 20) || medsRes.data[0];
         const orderRes = await makeRequest('POST', '/api/orders', {
@@ -163,25 +153,21 @@ async function runTests() {
 
         assert.strictEqual(orderRes.status, 201);
         const newOrderId = orderRes.data.order.orderId;
-        console.log(`✅ Order #${newOrderId} placed successfully for '${testMed.name}' through FIFO Queue & Mutex Lock.`);
+        console.log(`[OK] Order #${newOrderId} placed successfully for '${testMed.name}' through FIFO Queue & Mutex Lock.`);
 
-        // Test 11: Distributor Packs Order
         const packRes = await makeRequest('PATCH', `/api/orders/${newOrderId}/status`, { action: 'PACK' }, distToken);
         assert.strictEqual(packRes.status, 200);
-        console.log(`✅ Order #${newOrderId} status transitioned to PACKED.`);
+        console.log(`[OK] Order #${newOrderId} status transitioned to PACKED.`);
 
-        // Test 12: Distributor Dispatches Order
         const dispatchRes = await makeRequest('PATCH', `/api/orders/${newOrderId}/status`, { action: 'DISPATCH' }, distToken);
         assert.strictEqual(dispatchRes.status, 200);
-        console.log(`✅ Order #${newOrderId} dispatched and delivery assigned.`);
+        console.log(`[OK] Order #${newOrderId} dispatched and delivery assigned.`);
 
-        // Test 13: Delivery Agent Triggers OTP
         const otpRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/otp`, null, delToken);
         assert.strictEqual(otpRes.status, 200);
         const demoOtp = otpRes.data.demoOtp;
-        console.log(`✅ Delivery OTP generated and SMS sent: ${demoOtp}`);
+        console.log(`[OK] Delivery OTP generated and SMS sent: ${demoOtp}`);
 
-        // Test 14: Delivery Agent Verifies OTP & Completes Delivery
         const verifyRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/verify`, {
             otp: demoOtp,
             latitude: 15.3647,
@@ -191,13 +177,13 @@ async function runTests() {
 
         assert.strictEqual(verifyRes.status, 200);
         assert.strictEqual(verifyRes.data.status, 'DELIVERED');
-        console.log('✅ Doorstep OTP verified. Order marked DELIVERED and stock permanently dispensed.');
+        console.log('[OK] Doorstep OTP verified. Order marked DELIVERED and stock permanently dispensed.');
 
         console.log('\n========================================');
-        console.log('🎉 ALL BACKEND & ENGINE TESTS PASSED 100%!');
+        console.log('ALL BACKEND & ENGINE TESTS PASSED 100%!');
         console.log('========================================\n');
     } catch (err) {
-        console.error('❌ Test failed:', err);
+        console.error('[FAIL] Test failed:', err);
         process.exitCode = 1;
     } finally {
         server.close();

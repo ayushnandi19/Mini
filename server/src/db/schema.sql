@@ -1,9 +1,6 @@
--- Pharmaceutical Order and Batch Management System Schema
--- Team 16 (Theme 4)
 
 PRAGMA foreign_keys = ON;
 
--- 1. Users Table (RBAC: SHOP_OWNER, DISTRIBUTOR, DOCTOR, DELIVERY_AGENT)
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT UNIQUE NOT NULL,
@@ -16,7 +13,6 @@ CREATE TABLE IF NOT EXISTS users (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. Medicines Master Table
 CREATE TABLE IF NOT EXISTS medicines (
     medicine_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -29,7 +25,6 @@ CREATE TABLE IF NOT EXISTS medicines (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Batches Table (Tracks inventory with expiry date and batch number)
 CREATE TABLE IF NOT EXISTS batches (
     batch_id INTEGER PRIMARY KEY AUTOINCREMENT,
     medicine_id INTEGER NOT NULL,
@@ -45,7 +40,6 @@ CREATE TABLE IF NOT EXISTS batches (
     CHECK (qty_reserved <= qty_on_hand)
 );
 
--- 4. Orders Table
 CREATE TABLE IF NOT EXISTS orders (
     order_id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -58,7 +52,6 @@ CREATE TABLE IF NOT EXISTS orders (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- 5. Order Items Table
 CREATE TABLE IF NOT EXISTS order_items (
     item_id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,
@@ -69,7 +62,6 @@ CREATE TABLE IF NOT EXISTS order_items (
     FOREIGN KEY (medicine_id) REFERENCES medicines(medicine_id)
 );
 
--- 6. Reservations Table (Maps order items to allocated batches in FEFO order)
 CREATE TABLE IF NOT EXISTS reservations (
     reservation_id INTEGER PRIMARY KEY AUTOINCREMENT,
     item_id INTEGER NOT NULL,
@@ -82,7 +74,6 @@ CREATE TABLE IF NOT EXISTS reservations (
     FOREIGN KEY (batch_id) REFERENCES batches(batch_id)
 );
 
--- 7. Stock Ledger Table (Append-only audit trail)
 CREATE TABLE IF NOT EXISTS stock_ledger (
     ledger_id INTEGER PRIMARY KEY AUTOINCREMENT,
     batch_id INTEGER NOT NULL,
@@ -98,7 +89,6 @@ CREATE TABLE IF NOT EXISTS stock_ledger (
     FOREIGN KEY (performed_by) REFERENCES users(user_id)
 );
 
--- 8. Prescriptions Table
 CREATE TABLE IF NOT EXISTS prescriptions (
     prescription_id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL UNIQUE,
@@ -111,7 +101,6 @@ CREATE TABLE IF NOT EXISTS prescriptions (
     FOREIGN KEY (doctor_id) REFERENCES users(user_id)
 );
 
--- 9. Deliveries Table
 CREATE TABLE IF NOT EXISTS deliveries (
     delivery_id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL UNIQUE,
@@ -125,7 +114,6 @@ CREATE TABLE IF NOT EXISTS deliveries (
     FOREIGN KEY (agent_id) REFERENCES users(user_id)
 );
 
--- 10. Delivery Proof Table (Append-only proof of delivery)
 CREATE TABLE IF NOT EXISTS delivery_proof (
     proof_id INTEGER PRIMARY KEY AUTOINCREMENT,
     delivery_id INTEGER NOT NULL UNIQUE,
@@ -137,7 +125,6 @@ CREATE TABLE IF NOT EXISTS delivery_proof (
     FOREIGN KEY (delivery_id) REFERENCES deliveries(delivery_id) ON DELETE CASCADE
 );
 
--- 11. Credit Accounts Table
 CREATE TABLE IF NOT EXISTS credit_accounts (
     shop_id INTEGER PRIMARY KEY,
     credit_score INTEGER NOT NULL DEFAULT 750,
@@ -148,7 +135,6 @@ CREATE TABLE IF NOT EXISTS credit_accounts (
     CHECK (credit_used <= credit_limit)
 );
 
--- 12. SMS Notification Log Table
 CREATE TABLE IF NOT EXISTS sms_log (
     message_id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,

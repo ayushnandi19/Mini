@@ -4,14 +4,14 @@ const bcrypt = require('bcryptjs');
 const db = require('./db');
 
 function seedDatabase() {
-    console.log('🌱 Starting Database Seeding (Team 16 Pharmaceutical System)...');
+    console.log('Starting Database Seeding (Team 16 Pharmaceutical System)...');
 
     const salt = bcrypt.genSaltSync(10);
     const defaultPassword = bcrypt.hashSync('password123', salt);
 
     const runInTx = db.transaction(() => {
-        // Clear existing data in reverse dependency order
         db.exec(`
+            DROP TRIGGER IF EXISTS trg_prevent_stock_ledger_delete;
             DELETE FROM delivery_proof;
             DELETE FROM deliveries;
             DELETE FROM sms_log;
@@ -24,9 +24,13 @@ function seedDatabase() {
             DELETE FROM batches;
             DELETE FROM medicines;
             DELETE FROM users;
+            CREATE TRIGGER IF NOT EXISTS trg_prevent_stock_ledger_delete
+            BEFORE DELETE ON stock_ledger
+            BEGIN
+                SELECT RAISE(ABORT, 'Stock ledger is append-only: DELETE is prohibited.');
+            END;
         `);
 
-        // 1. Seed Demo Users for all 4 roles
         const insertUser = db.prepare(`
             INSERT INTO users (email, password_hash, name, role, shop_name, phone, address)
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -77,7 +81,6 @@ function seedDatabase() {
         const docUserId = docUser.lastInsertRowid;
         const deliveryUserId = deliveryUser.lastInsertRowid;
 
-        // 2. Seed Credit Account for Shop Owner
         db.prepare(`
             INSERT INTO credit_accounts (shop_id, credit_score, credit_limit, credit_used)
             VALUES (?, 780, 50000.0, 4500.0)
@@ -98,19 +101,12 @@ function seedDatabase() {
             VALUES (?, NULL, ?, 'RECEIVE', ?, ?, ?)
         `);
 
-        // Helper to format dates relative to today
         const getRelativeDate = (daysFromNow) => {
             const d = new Date();
             d.setDate(d.getDate() + daysFromNow);
             return d.toISOString().split('T')[0];
         };
 
-        // 3. Seed 8-10 Realistic Core Medicines with Multiple Batches
-        // Scenarios covered:
-        // - Expiring soon (<30 days) to test FEFO and warning badges
-        // - Low stock (< reorder_level) to test low-stock alerts
-        // - Prescription required (antibiotics) to test doctor workflow
-        // - Multiple batches with different expiry dates to test FEFO allocation
         const coreMedicines = [
             {
                 name: 'Paracetamol 650mg (Dolo)',
@@ -121,7 +117,7 @@ function seedDatabase() {
                 prescription_required: 0,
                 description: 'First-line antipyretic and pain reliever for fever and mild to moderate pain.',
                 batches: [
-                    { batch_no: 'DOL-2024-B1', expiry_date: getRelativeDate(18), qty_on_hand: 40 }, // Expiring in 18 days!
+                    { batch_no: 'DOL-2024-B1', expiry_date: getRelativeDate(18), qty_on_hand: 40 },
                     { batch_no: 'DOL-2025-B2', expiry_date: getRelativeDate(365), qty_on_hand: 250 },
                     { batch_no: 'DOL-2026-B3', expiry_date: getRelativeDate(540), qty_on_hand: 300 }
                 ]
@@ -132,10 +128,10 @@ function seedDatabase() {
                 category: 'Antibiotics',
                 unit_price: 88.00,
                 reorder_level: 80,
-                prescription_required: 1, // Requires Doctor verification
+                prescription_required: 1,
                 description: 'Broad-spectrum penicillin antibiotic for bacterial infections. Schedule H1 prescription.',
                 batches: [
-                    { batch_no: 'AMX-2024-X1', expiry_date: getRelativeDate(22), qty_on_hand: 35 }, // Expiring in 22 days!
+                    { batch_no: 'AMX-2024-X1', expiry_date: getRelativeDate(22), qty_on_hand: 35 },
                     { batch_no: 'AMX-2025-X2', expiry_date: getRelativeDate(400), qty_on_hand: 120 }
                 ]
             },
@@ -145,10 +141,10 @@ function seedDatabase() {
                 category: 'Antibiotics',
                 unit_price: 115.00,
                 reorder_level: 60,
-                prescription_required: 1, // Requires Doctor verification
+                prescription_required: 1,
                 description: 'Macrolide antibiotic for upper respiratory tract and skin infections.',
                 batches: [
-                    { batch_no: 'AZI-2025-A1', expiry_date: getRelativeDate(280), qty_on_hand: 15 } // Low stock: 15 < 60!
+                    { batch_no: 'AZI-2025-A1', expiry_date: getRelativeDate(280), qty_on_hand: 15 }
                 ]
             },
             {
@@ -173,7 +169,7 @@ function seedDatabase() {
                 prescription_required: 0,
                 description: 'Proton-pump inhibitor for acid reflux, GERD, and peptic ulcer disease.',
                 batches: [
-                    { batch_no: 'PAN-2024-P1', expiry_date: getRelativeDate(12), qty_on_hand: 25 }, // Expiring in 12 days!
+                    { batch_no: 'PAN-2024-P1', expiry_date: getRelativeDate(12), qty_on_hand: 25 },
                     { batch_no: 'PAN-2025-P2', expiry_date: getRelativeDate(320), qty_on_hand: 180 }
                 ]
             },
@@ -198,7 +194,7 @@ function seedDatabase() {
                 prescription_required: 1,
                 description: 'Fluoroquinolone antibiotic for urinary tract and gastrointestinal infections.',
                 batches: [
-                    { batch_no: 'CIP-2025-K1', expiry_date: getRelativeDate(300), qty_on_hand: 18 } // Low stock: 18 < 50!
+                    { batch_no: 'CIP-2025-K1', expiry_date: getRelativeDate(300), qty_on_hand: 18 }
                 ]
             },
             {
@@ -247,7 +243,6 @@ function seedDatabase() {
             }
         }
 
-        // 4. Also Load Marg ERP Medicines from JSON if file exists
         const jsonPath = path.resolve(__dirname, 'shivasagar_medicines.json');
         if (fs.existsSync(jsonPath)) {
             const realMeds = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
@@ -272,18 +267,13 @@ function seedDatabase() {
                             totalBatchCount++;
                             insertLedger.run(batchId, distUserId, b.qty_on_hand, b.qty_on_hand, 'Marg ERP stock intake');
                         } catch (err) {
-                            // Skip duplicates if any
                         }
                     }
                 } catch (err) {
-                    // Skip duplicates
                 }
             }
         }
 
-        // 5. Seed Test Orders & Prescriptions for the Distributor & Doctor Workflows
-
-        // --- Order #1: PLACED OTC Order (Paracetamol) awaiting Distributor to Pack -> Dispatch ---
         const doloMed = insertedMedMap['Paracetamol 650mg (Dolo)'];
         if (doloMed) {
             const doloBatch = db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(doloMed.medicine_id);
@@ -312,7 +302,6 @@ function seedDatabase() {
             `).run(order1Id);
         }
 
-        // --- Order #2: PLACED Prescription-Required Order (Amoxicillin) -> Doctor Verification PENDING ---
         const amxMed = insertedMedMap['Amoxicillin 500mg Trihydrate'];
         if (amxMed) {
             const amxBatch = db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(amxMed.medicine_id);
@@ -335,7 +324,6 @@ function seedDatabase() {
 
             db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 5 WHERE batch_id = ?`).run(amxBatch.batch_id);
 
-            // Insert pending prescription record for Doctor approval screen!
             db.prepare(`
                 INSERT INTO prescriptions (order_id, doctor_id, image_url, notes, status)
                 VALUES (?, NULL, 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500', 'Schedule H1 Antibiotic - Doctor clinical clearance required before packing', 'PENDING')
@@ -347,7 +335,6 @@ function seedDatabase() {
             `).run(order2Id);
         }
 
-        // --- Order #3: PACKED Order (Cetirizine) -> Ready for Distributor to click "Dispatch" ---
         const cetMed = insertedMedMap['Cetirizine 10mg (Cetzine)'];
         if (cetMed) {
             const cetBatch = db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(cetMed.medicine_id);
@@ -376,7 +363,7 @@ function seedDatabase() {
             `).run(order3Id);
         }
 
-        console.log(`✅ Seed Complete! ${totalMedCount} medicines, ${totalBatchCount} batches, and 3 active demo orders loaded!`);
+        console.log(`[OK] Seed Complete! ${totalMedCount} medicines, ${totalBatchCount} batches, and 3 active demo orders loaded!`);
     });
 
     runInTx();
