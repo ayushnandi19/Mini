@@ -22,7 +22,6 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                 </div>
 
                 <div className="nav-links">
-                    {/* Navigation items based on role */}
                     {user.role === 'SHOP_OWNER' && (
                         <>
                             <button 
@@ -97,7 +96,6 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                         </>
                     )}
 
-                    {/* Role & Profile Info */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: '0.5rem' }}>
                         <span className={`badge ${currentBadge.color}`}>{currentBadge.label}</span>
                         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{user.name.split(' ')[0]}</span>

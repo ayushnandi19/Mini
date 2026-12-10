@@ -1,5 +1,4 @@
 :root {
-  /* Vibrant & Simple Palette */
   --primary: #0284c7;
   --primary-hover: #0369a1;
   --primary-gradient: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
@@ -60,14 +59,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Container */
 .container {
   max-width: 1220px;
   margin: 0 auto;
   padding: 1.5rem 1.25rem;
 }
 
-/* Header & Navbar */
 .navbar {
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
@@ -114,7 +111,6 @@ body {
   flex-wrap: wrap;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -185,7 +181,6 @@ body {
   border-radius: var(--radius-sm);
 }
 
-/* Cards & Layout */
 .card {
   background: var(--card-bg);
   border: 1px solid var(--border);
@@ -211,7 +206,6 @@ body {
   gap: 1rem;
 }
 
-/* Badges */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -254,7 +248,6 @@ body {
   border-color: #e2e8f0;
 }
 
-/* Tables */
 .table-container {
   overflow-x: auto;
   border: 1px solid var(--border);
@@ -300,7 +293,6 @@ tbody tr:hover {
   background-color: #f8fafc;
 }
 
-/* Alerts */
 .alert {
   padding: 0.85rem 1.15rem;
   border-radius: var(--radius-sm);
@@ -330,7 +322,6 @@ tbody tr:hover {
   border-color: #fde68a;
 }
 
-/* Form Elements */
 .input, .select, .textarea {
   width: 100%;
   padding: 0.65rem 0.95rem;
@@ -348,7 +339,6 @@ tbody tr:hover {
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
 }
 
-/* Modal Overlay */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -386,7 +376,6 @@ tbody tr:hover {
   to { transform: scale(1); opacity: 1; }
 }
 
-/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

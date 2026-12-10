@@ -74,7 +74,6 @@ export default function App() {
         }
     }, [user]);
 
-    // Handle browser back/forward buttons
     useEffect(() => {
         const handlePopState = () => {
             const path = window.location.pathname;
@@ -111,7 +110,7 @@ export default function App() {
     const handleOrderPlaced = (order) => {
         loadSessionAndCredit();
         handleTabChange('orders');
-        alert(`🎉 Order #${order.orderId} placed successfully with FEFO batch allocation!`);
+        alert(`Order #${order.orderId} placed successfully with FEFO batch allocation!`);
     };
 
     const handleReorderLoaded = (items) => {
