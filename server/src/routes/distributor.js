@@ -3,10 +3,8 @@ const router = express.Router();
 const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
-// All distributor routes require DISTRIBUTOR role
 router.use(authenticateToken, requireRole('DISTRIBUTOR'));
 
-// GET /api/distributor/inventory - Inventory overview with alert badges
 router.get('/inventory', (req, res) => {
     try {
         const medicines = db.prepare(`
@@ -65,7 +63,6 @@ router.get('/inventory', (req, res) => {
     }
 });
 
-// POST /api/distributor/medicines - Add new medicine master record
 router.post('/medicines', (req, res) => {
     try {
         const { name, generic_name, category, unit_price, reorder_level = 50, prescription_required = 0, description } = req.body;
@@ -99,7 +96,6 @@ router.post('/medicines', (req, res) => {
     }
 });
 
-// POST /api/distributor/batches - Restock / add new batch with audit log
 router.post('/batches', (req, res) => {
     try {
         const { medicine_id, batch_no, expiry_date, quantity } = req.body;
@@ -121,7 +117,6 @@ router.post('/batches', (req, res) => {
 
             const batchId = batchInsert.lastInsertRowid;
 
-            // Log in append-only stock ledger
             db.prepare(`
                 INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes)
                 VALUES (?, NULL, ?, 'RECEIVE', ?, ?, 'Batch added/received by Distributor')
@@ -145,7 +140,6 @@ router.post('/batches', (req, res) => {
     }
 });
 
-// GET /api/distributor/ledger - Audit Trail View
 router.get('/ledger', (req, res) => {
     try {
         const ledger = db.prepare(`
@@ -175,7 +169,6 @@ router.get('/ledger', (req, res) => {
     }
 });
 
-// GET /api/distributor/stats - Dashboard KPIs
 router.get('/stats', (req, res) => {
     try {
         const totalMedicines = db.prepare('SELECT COUNT(*) as count FROM medicines').get().count;

@@ -3,7 +3,6 @@ const router = express.Router();
 const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
-// GET /api/medicines - Catalog with live stock breakdown & batch insights
 router.get('/', (req, res) => {
     try {
         const { search = '', category = '' } = req.query;
@@ -48,7 +47,6 @@ router.get('/', (req, res) => {
     }
 });
 
-// GET /api/medicines/:id - Specific medicine with detailed batch list
 router.get('/:id', (req, res) => {
     try {
         const medicine = db.prepare('SELECT * FROM medicines WHERE medicine_id = ?').get(req.params.id);
@@ -74,7 +72,6 @@ router.get('/:id', (req, res) => {
     }
 });
 
-// POST /api/medicines - Create new medicine master record (E1 + E3 DBMS)
 router.post('/', authenticateToken, requireRole('DISTRIBUTOR'), (req, res) => {
     try {
         const { 

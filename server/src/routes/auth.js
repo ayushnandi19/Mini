@@ -5,7 +5,6 @@ const jwt = require('jsonwebtoken');
 const db = require('../db/db');
 const { JWT_SECRET, authenticateToken } = require('../middleware/auth');
 
-// POST /api/auth/register
 router.post('/register', (req, res) => {
     try {
         const { email, password, name, role = 'SHOP_OWNER', shopName, phone, address } = req.body;
@@ -35,7 +34,6 @@ router.post('/register', (req, res) => {
         const result = insertUser.run(email, passwordHash, name, role, shopName || null, phone || null, address || null);
         const userId = result.lastInsertRowid;
 
-        // Create credit account for shop owners
         if (role === 'SHOP_OWNER') {
             db.prepare(`
                 INSERT INTO credit_accounts (shop_id, credit_score, credit_limit, credit_used)
@@ -60,7 +58,6 @@ router.post('/register', (req, res) => {
     }
 });
 
-// POST /api/auth/login
 router.post('/login', (req, res) => {
     try {
         const { email, password } = req.body;
@@ -103,7 +100,6 @@ router.post('/login', (req, res) => {
     }
 });
 
-// GET /api/auth/me
 router.get('/me', authenticateToken, (req, res) => {
     const user = db.prepare(`
         SELECT user_id, email, name, role, shop_name, phone, address, created_at 

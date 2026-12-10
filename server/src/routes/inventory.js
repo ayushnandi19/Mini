@@ -4,10 +4,8 @@ const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 const { batchLockManager } = require('../engines/locks/mutex');
 
-// All inventory management routes require DISTRIBUTOR authentication
 router.use(authenticateToken, requireRole('DISTRIBUTOR'));
 
-// GET /api/inventory - Full inventory listing with batches and stock alerts
 router.get('/', (req, res) => {
     try {
         const medicines = db.prepare(`
@@ -66,7 +64,6 @@ router.get('/', (req, res) => {
     }
 });
 
-// PUT /api/inventory/batches/:id - Restock or update existing batch (Protected by Per-Batch Mutex Lock)
 router.put('/batches/:id', async (req, res) => {
     const batchId = Number(req.params.id);
     const { quantity, batch_no, expiry_date, notes } = req.body;
@@ -76,7 +73,6 @@ router.put('/batches/:id', async (req, res) => {
     }
 
     try {
-        // Concurrency Control: Execute under per-batch mutex lock
         const result = await batchLockManager.withLock(batchId, async () => {
             const batch = db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId);
             if (!batch) {
@@ -136,7 +132,6 @@ router.put('/batches/:id', async (req, res) => {
     }
 });
 
-// POST /api/inventory/batches - Add a new batch to a medicine
 router.post('/batches', async (req, res) => {
     try {
         const { medicine_id, batch_no, expiry_date, quantity } = req.body;
