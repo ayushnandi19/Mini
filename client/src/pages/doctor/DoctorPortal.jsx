@@ -4,7 +4,7 @@ import { api } from '../../services/api';
 
 export default function DoctorPortal() {
     const [prescriptions, setPrescriptions] = useState([]);
-    const [filter, setFilter] = useState('PENDING'); // 'PENDING' or 'ALL'
+    const [filter, setFilter] = useState('PENDING');
     const [loading, setLoading] = useState(true);
     const [actionMsg, setActionMsg] = useState('');
 
@@ -30,7 +30,7 @@ export default function DoctorPortal() {
                 status, 
                 notes: `Clinically evaluated and ${status} by verified physician at ${new Date().toLocaleTimeString()}` 
             });
-            setActionMsg(`✅ Prescription #${prescriptionId} has been successfully ${status === 'VERIFIED' ? 'APPROVED' : 'REJECTED'}.`);
+            setActionMsg(`Prescription #${prescriptionId} has been ${status === 'VERIFIED' ? 'APPROVED' : 'REJECTED'}.`);
             loadPrescriptions();
         } catch (err) {
             alert(err.message);
@@ -45,7 +45,6 @@ export default function DoctorPortal() {
 
     return (
         <div className="container" style={{ paddingTop: '1.5rem', paddingBottom: '3rem' }}>
-            {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div>
                     <h1 style={{ fontSize: '1.6rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -133,14 +132,12 @@ export default function DoctorPortal() {
                                 </div>
                             </div>
 
-                            {/* Prescription Notes / Rationale */}
                             {p.notes && (
                                 <div style={{ fontSize: '0.8rem', color: '#475569', background: '#f1f5f9', padding: '0.5rem 0.75rem', borderRadius: 6, marginBottom: '0.75rem' }}>
                                     <strong>Clinical Notes:</strong> {p.notes}
                                 </div>
                             )}
 
-                            {/* Prescription Medicines Requiring Clearance */}
                             <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: 8, marginBottom: '0.85rem', border: '1px solid #e2e8f0' }}>
                                 <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem' }}>
                                     Prescription Items Requiring Clearance:
@@ -160,7 +157,6 @@ export default function DoctorPortal() {
                                 </div>
                             </div>
 
-                            {/* Action Buttons */}
                             {p.prescription_status === 'PENDING' ? (
                                 <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', paddingTop: '0.25rem' }}>
                                     <button 

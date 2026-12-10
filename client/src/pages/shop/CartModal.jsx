@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, ShieldAlert, CheckCircle } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, ShieldAlert, X } from 'lucide-react';
 import { api } from '../../services/api';
 
 export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlaced, creditInfo }) {
@@ -42,7 +42,6 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
         setError('');
         if (cart.length === 0) return;
 
-        // Credit check
         if (paymentMode === 'CREDIT' && creditInfo) {
             const availableCredit = creditInfo.credit_limit - creditInfo.credit_used;
             if (subtotal > availableCredit) {
@@ -79,7 +78,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                         <ShoppingCart size={22} color="var(--primary)" />
                         <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Review Order & Checkout</h2>
                     </div>
-                    <button className="btn btn-outline btn-sm" onClick={onClose}>✕</button>
+                    <button className="btn btn-outline btn-sm" onClick={onClose}><X size={16} /></button>
                 </div>
 
                 {error && (
@@ -95,7 +94,6 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                     </div>
                 ) : (
                     <>
-                        {/* Items List */}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '240px', overflowY: 'auto', marginBottom: '1rem', paddingRight: '0.25rem' }}>
                             {cart.map(item => (
                                 <div key={item.medicine_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: '#f8fafc', borderRadius: 8, border: '1px solid var(--border)' }}>
@@ -125,7 +123,6 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                             ))}
                         </div>
 
-                        {/* Prescription Warning if needed */}
                         {hasRx && (
                             <div className="alert alert-warning" style={{ fontSize: '0.8rem', padding: '0.65rem' }}>
                                 <ShieldAlert size={16} />
@@ -135,7 +132,6 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                             </div>
                         )}
 
-                        {/* Payment Mode Selector */}
                         <div style={{ marginBottom: '1rem' }}>
                             <label style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', display: 'block', marginBottom: '0.4rem' }}>
                                 Payment Method
@@ -185,7 +181,6 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                             </div>
                         </div>
 
-                        {/* Order Summary & Submit */}
                         <div style={{ borderTop: '2px dashed var(--border)', paddingTop: '1rem' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                 <span style={{ fontSize: '1rem', fontWeight: 600 }}>Total Order Payable:</span>

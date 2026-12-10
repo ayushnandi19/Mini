@@ -3,21 +3,19 @@ import { Layers, Package, AlertTriangle, ShieldCheck, Clock, Plus, BarChart3, Ar
 import { api } from '../../services/api';
 
 export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
-    const [subTab, setSubTab] = useState(initialSubTab); // 'inventory', 'orders', 'ledger'
+    const [subTab, setSubTab] = useState(initialSubTab);
     const [stats, setStats] = useState(null);
     const [orders, setOrders] = useState([]);
     const [inventory, setInventory] = useState([]);
     const [ledger, setLedger] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Modals
     const [showAddMedModal, setShowAddMedModal] = useState(false);
     const [showAddBatchModal, setShowAddBatchModal] = useState(false);
     const [showRestockModal, setShowRestockModal] = useState(false);
     const [selectedMedForBatch, setSelectedMedForBatch] = useState(null);
     const [selectedBatchForRestock, setSelectedBatchForRestock] = useState(null);
 
-    // Forms
     const [medForm, setMedForm] = useState({
         name: '',
         generic_name: '',
@@ -66,14 +64,13 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
         setActionMsg('');
         try {
             await api.updateOrderStatus(orderId, action);
-            setActionMsg(`✅ Order #${orderId} successfully transitioned: ${action}ed!`);
+            setActionMsg(`Order #${orderId} successfully transitioned: ${action}ed.`);
             loadAllData();
         } catch (err) {
             alert(err.message);
         }
     };
 
-    // Create New Medicine (POST /api/medicines)
     const handleCreateMedicine = async (e) => {
         e.preventDefault();
         try {
@@ -97,13 +94,12 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 description: ''
             });
             loadAllData();
-            setActionMsg(`✅ New medicine "${medForm.name}" created successfully!`);
+            setActionMsg(`New medicine "${medForm.name}" created successfully.`);
         } catch (err) {
             alert(err.message);
         }
     };
 
-    // Add New Batch (POST /api/inventory/batches)
     const handleCreateBatch = async (e) => {
         e.preventDefault();
         try {
@@ -116,13 +112,12 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
             setShowAddBatchModal(false);
             setBatchForm({ batchNo: '', expiryDate: '', quantity: 100 });
             loadAllData();
-            setActionMsg(`✅ New Batch ${batchForm.batchNo} logged in audit ledger!`);
+            setActionMsg(`New Batch ${batchForm.batchNo} logged in audit ledger.`);
         } catch (err) {
             alert(err.message);
         }
     };
 
-    // Restock Existing Batch (PUT /api/inventory/batches/:id)
     const handleRestockBatch = async (e) => {
         e.preventDefault();
         try {
@@ -133,7 +128,7 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
             setShowRestockModal(false);
             setRestockQty(50);
             loadAllData();
-            setActionMsg(`✅ Batch #${selectedBatchForRestock.batch_no} restocked by +${restockQty} units!`);
+            setActionMsg(`Batch #${selectedBatchForRestock.batch_no} restocked by +${restockQty} units.`);
         } catch (err) {
             alert(err.message);
         }
@@ -141,7 +136,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
 
     return (
         <div className="container" style={{ paddingTop: '1.5rem', paddingBottom: '3rem' }}>
-            {/* Header with Title and Quick Actions */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div>
                     <h1 style={{ fontSize: '1.6rem', fontWeight: 800, margin: 0 }}>Distributor Operations & Warehouse Control</h1>
@@ -159,7 +153,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             </div>
 
-            {/* KPI Summary Cards */}
             {stats && (
                 <div className="grid-4" style={{ marginBottom: '1.5rem' }}>
                     <div className="card" style={{ borderLeft: '4px solid #0284c7' }}>
@@ -181,7 +174,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* Sub-navigation tabs matching requested URLs */}
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.75rem' }}>
                 <button 
                     className={`btn btn-sm ${subTab === 'inventory' ? 'btn-primary' : 'btn-outline'}`} 
@@ -210,7 +202,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* TAB 1: Inventory & Batches (/distributor/inventory) */}
             {subTab === 'inventory' && (
                 <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
@@ -266,7 +257,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                                     </div>
                                 </div>
 
-                                {/* Batches Breakdown Table */}
                                 <div className="table-container" style={{ margin: 0 }}>
                                     <table>
                                         <thead>
@@ -330,7 +320,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* TAB 2: Incoming Orders Processing Queue (/distributor/orders) */}
             {subTab === 'orders' && (
                 <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
@@ -456,7 +445,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* TAB 3: Stock Audit Ledger */}
             {subTab === 'ledger' && (
                 <div>
                     <h2 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '1rem' }}>
@@ -505,7 +493,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* Modal: Add New Medicine (POST /api/medicines) */}
             {showAddMedModal && (
                 <div className="modal-overlay" onClick={() => setShowAddMedModal(false)}>
                     <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 500 }}>
@@ -596,7 +583,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* Modal: Add New Batch (POST /api/inventory/batches) */}
             {showAddBatchModal && selectedMedForBatch && (
                 <div className="modal-overlay" onClick={() => setShowAddBatchModal(false)}>
                     <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 450 }}>
@@ -644,7 +630,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory' }) {
                 </div>
             )}
 
-            {/* Modal: Restock Existing Batch (PUT /api/inventory/batches/:id) */}
             {showRestockModal && selectedBatchForRestock && (
                 <div className="modal-overlay" onClick={() => setShowRestockModal(false)}>
                     <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 400 }}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Clock, CheckCircle2, RotateCcw, AlertCircle, MessageSquare, ChevronDown, ChevronUp, Layers } from 'lucide-react';
+import { Package, RotateCcw, RefreshCw, MessageSquare, ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { api } from '../../services/api';
 
 export default function OrderHistory({ onReorderLoaded }) {
@@ -26,7 +26,6 @@ export default function OrderHistory({ onReorderLoaded }) {
 
     useEffect(() => {
         loadOrders();
-        // Auto poll every 10 seconds for live status updates from distributor/delivery agent
         const interval = setInterval(loadOrders, 10000);
         return () => clearInterval(interval);
     }, []);
@@ -85,7 +84,7 @@ export default function OrderHistory({ onReorderLoaded }) {
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Real-time state tracking with audit trace</p>
                 </div>
                 <button className="btn btn-outline btn-sm" onClick={loadOrders}>
-                    🔄 Refresh
+                    <RefreshCw size={14} /> Refresh
                 </button>
             </div>
 
@@ -105,7 +104,6 @@ export default function OrderHistory({ onReorderLoaded }) {
 
                         return (
                             <div key={order.order_id} className="card" style={{ borderColor: isExpanded ? 'var(--primary)' : 'var(--border)' }}>
-                                {/* Header */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', cursor: 'pointer' }} onClick={() => viewOrderDetails(order.order_id)}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                         <div style={{ background: '#e0f2fe', color: '#0284c7', padding: '0.5rem', borderRadius: 8 }}>
@@ -148,7 +146,6 @@ export default function OrderHistory({ onReorderLoaded }) {
                                     </div>
                                 </div>
 
-                                {/* Order State Stepper */}
                                 <div style={{ marginTop: '1.25rem', padding: '0 0.5rem' }}>
                                     <div className="timeline">
                                         {steps.map((st, i) => {
@@ -165,7 +162,6 @@ export default function OrderHistory({ onReorderLoaded }) {
                                     </div>
                                 </div>
 
-                                {/* Detailed Content When Expanded */}
                                 {isExpanded && details && (
                                     <div style={{ borderTop: '1px solid var(--border)', marginTop: '1rem', paddingTop: '1rem' }}>
                                         <h4 style={{ fontSize: '0.9rem', fontWeight: 700, marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -209,7 +205,6 @@ export default function OrderHistory({ onReorderLoaded }) {
                                             </table>
                                         </div>
 
-                                        {/* Stage-wise SMS Log */}
                                         {details.smsHistory && details.smsHistory.length > 0 && (
                                             <div>
                                                 <h4 style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.4rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -218,7 +213,7 @@ export default function OrderHistory({ onReorderLoaded }) {
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                                                     {details.smsHistory.map(sms => (
                                                         <div key={sms.message_id} style={{ fontSize: '0.75rem', padding: '0.4rem 0.65rem', background: '#f8fafc', borderRadius: 6, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between' }}>
-                                                            <span>📲 <strong>[{sms.stage}]</strong> {sms.message}</span>
+                                                            <span><strong>[{sms.stage}]</strong> {sms.message}</span>
                                                             <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap', marginLeft: '0.5rem' }}>{new Date(sms.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                                         </div>
                                                     ))}

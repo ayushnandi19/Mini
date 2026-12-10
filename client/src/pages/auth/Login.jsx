@@ -53,7 +53,6 @@ export default function Login({ onLoginSuccess, sessionMessage = '' }) {
     return (
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', background: '#f8fafc' }}>
             <div style={{ maxWidth: '440px', width: '100%' }}>
-                {/* Brand Header */}
                 <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
                     <div style={{ display: 'inline-flex', padding: '0.75rem', background: '#e0f2fe', borderRadius: '50%', color: '#0284c7', marginBottom: '0.5rem' }}>
                         <Pill size={36} />
@@ -62,7 +61,6 @@ export default function Login({ onLoginSuccess, sessionMessage = '' }) {
                     <p style={{ fontSize: '0.875rem', color: '#64748b' }}>Team 16 • Pharmaceutical Order & Batch Management</p>
                 </div>
 
-                {/* Main Card */}
                 <div className="card" style={{ marginBottom: '1.25rem' }}>
                     <h2 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '1rem' }}>
                         {isRegister ? 'Create New Account' : 'Sign In to Your Account'}
@@ -123,7 +121,6 @@ export default function Login({ onLoginSuccess, sessionMessage = '' }) {
                     </div>
                 </div>
 
-                {/* One-Click Role Switcher Demo Cards */}
                 {!isRegister && (
                     <div className="card" style={{ background: '#f8fafc', border: '1px dashed #cbd5e1' }}>
                         <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', marginBottom: '0.5rem' }}>

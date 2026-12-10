@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, ShoppingCart, Info, AlertTriangle, ShieldCheck, Plus, Minus, CreditCard, Banknote, CheckCircle } from 'lucide-react';
+import { Search, ShoppingCart, Info, AlertTriangle, X } from 'lucide-react';
 import { api } from '../../services/api';
 
 export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refreshCredit }) {
@@ -58,7 +58,6 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
 
     return (
         <div className="container">
-            {/* Header & Credit Balance Banner */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
                 <div>
                     <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Medicine Catalogue & Live Stock</h1>
@@ -84,7 +83,6 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
                 )}
             </div>
 
-            {/* Search and Filters Bar */}
             <div className="card" style={{ marginBottom: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
                 <div style={{ flex: '1 1 280px', position: 'relative' }}>
                     <Search size={18} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-muted)' }} />
@@ -110,7 +108,6 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
                 </div>
             </div>
 
-            {/* Medicines Grid */}
             {loading ? (
                 <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>Loading medicines catalogue...</div>
             ) : medicines.length === 0 ? (
@@ -177,7 +174,6 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
                 </div>
             )}
 
-            {/* Inspect Batches Modal */}
             {selectedMedBatches && (
                 <div className="modal-overlay" onClick={() => setSelectedMedBatches(null)}>
                     <div className="modal-content" onClick={e => e.stopPropagation()}>
@@ -186,7 +182,7 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
                                 <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>{selectedMedBatches.name} — FEFO Batches</h2>
                                 <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Sorted by Earliest Expiry Date (Merge Sort)</p>
                             </div>
-                            <button className="btn btn-outline btn-sm" onClick={() => setSelectedMedBatches(null)}>✕</button>
+                            <button className="btn btn-outline btn-sm" onClick={() => setSelectedMedBatches(null)}><X size={16} /></button>
                         </div>
 
                         <div className="table-container" style={{ marginBottom: '1rem' }}>
@@ -217,8 +213,9 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, refre
                             </table>
                         </div>
 
-                        <div style={{ fontSize: '0.8rem', background: '#f8fafc', padding: '0.75rem', borderRadius: 8, color: '#475569' }}>
-                            💡 <strong>Engine E2 Mechanism:</strong> When placing an order, our Merge Sort algorithm allocates units sequentially starting from the batch with the earliest expiry date to minimize inventory expiration waste.
+                        <div style={{ fontSize: '0.8rem', background: '#f8fafc', padding: '0.75rem', borderRadius: 8, color: '#475569', display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                            <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--primary)' }} />
+                            <div><strong>Engine E2 Mechanism:</strong> When placing an order, our Merge Sort algorithm allocates units sequentially starting from the batch with the earliest expiry date to minimize inventory expiration waste.</div>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Truck, MapPin, KeyRound, CheckCircle, Navigation, Clock, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Truck, MapPin, KeyRound, CheckCircle, Navigation, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { api } from '../../services/api';
 
 export default function DeliveryDashboard() {
@@ -115,7 +115,7 @@ export default function DeliveryDashboard() {
                     <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Delivery Logistics & Doorstep OTP</h1>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Secure proof of delivery with GPS verification</p>
                 </div>
-                <button className="btn btn-outline btn-sm" onClick={loadDeliveries}>🔄 Refresh</button>
+                <button className="btn btn-outline btn-sm" onClick={loadDeliveries}><RefreshCw size={14} /> Refresh</button>
             </div>
 
             {loading ? (
@@ -173,7 +173,6 @@ export default function DeliveryDashboard() {
                                     </div>
                                 )}
 
-                                {/* Delivery Action Controls */}
                                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                                     {isDelivered ? (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#16a34a', fontWeight: 700, fontSize: '0.85rem' }}>
@@ -184,7 +183,7 @@ export default function DeliveryDashboard() {
                                             <div style={{ display: 'flex', gap: '0.5rem' }}>
                                                 {!inTransit && (
                                                     <button className="btn btn-primary btn-sm" onClick={() => handleStartDelivery(del.order_id)}>
-                                                        🚀 Mark Out for Delivery
+                                                        <Truck size={14} /> Mark Out for Delivery
                                                     </button>
                                                 )}
                                                 <button className="btn btn-outline btn-sm" onClick={() => handleGenerateOTP(del.order_id)}>
@@ -192,7 +191,6 @@ export default function DeliveryDashboard() {
                                                 </button>
                                             </div>
 
-                                            {/* OTP Entry */}
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                                 <input 
                                                     className="input" 
@@ -215,7 +213,6 @@ export default function DeliveryDashboard() {
                 </div>
             )}
 
-            {/* Delivery Route Modal */}
             {activeRoute && (
                 <div className="modal-overlay" onClick={() => setActiveRoute(null)}>
                     <div className="modal-content" onClick={e => e.stopPropagation()}>
@@ -224,7 +221,7 @@ export default function DeliveryDashboard() {
                                 <Navigation size={20} color="var(--primary)" />
                                 <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Delivery Route Navigation</h3>
                             </div>
-                            <button className="btn btn-outline btn-sm" onClick={() => setActiveRoute(null)}>✕</button>
+                            <button className="btn btn-outline btn-sm" onClick={() => setActiveRoute(null)}><X size={16} /></button>
                         </div>
 
                         <div className="card" style={{ background: '#f8fafc', marginBottom: '1rem' }}>
