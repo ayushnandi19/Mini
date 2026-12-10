@@ -1,12 +1,3 @@
-/**
- * Engine E2: Data Structures & Algorithms
- * Component: FIFO (First-In, First-Out) Order Reservation Queue
- * Owner: Pranit Halapanavar (01FE24BCS154)
- * 
- * Ensures orders arriving simultaneously are processed sequentially in exact FIFO order,
- * preventing race conditions and unfair stock allocation.
- */
-
 class FIFOOrderQueue {
     constructor() {
         this.queue = [];
@@ -14,11 +5,6 @@ class FIFOOrderQueue {
         this.sequenceCounter = 0;
     }
 
-    /**
-     * Enqueue an order processing task
-     * @param {Function} taskFn - Async function returning a promise
-     * @returns {Promise} Resolves with the result of taskFn
-     */
     enqueue(taskFn) {
         this.sequenceCounter++;
         const currentSeq = this.sequenceCounter;
@@ -51,7 +37,6 @@ class FIFOOrderQueue {
             current.reject(err);
         } finally {
             this.isProcessing = false;
-            // Immediate tail recursion to process next queued order
             setImmediate(() => this.processNext());
         }
     }
