@@ -1,12 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, ShieldAlert, X, Lock } from 'lucide-react';
 import { api } from '../../services/api';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlaced, creditInfo, notify }) {
     const [paymentMode, setPaymentMode] = useState('CASH');
     const [deliveryNotes, setDeliveryNotes] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e) => {
+            if (e.key === 'Escape') {
+                setError('');
+                onClose();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
