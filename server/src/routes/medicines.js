@@ -27,14 +27,15 @@ router.get('/', (req, res) => {
 
         const params = [];
 
-        if (search) {
+        if (search && search.trim()) {
+            const term = `%${search.trim()}%`;
             query += ` AND (m.name LIKE ? OR m.generic_name LIKE ? OR m.description LIKE ?)`;
-            params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+            params.push(term, term, term);
         }
 
-        if (category) {
-            query += ` AND m.category = ?`;
-            params.push(category);
+        if (category && category.trim()) {
+            query += ` AND LOWER(m.category) = LOWER(?)`;
+            params.push(category.trim());
         }
 
         query += ` GROUP BY m.medicine_id ORDER BY m.name ASC`;
