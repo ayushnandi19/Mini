@@ -50,10 +50,6 @@ export default function DistributorDashboard({ initialSubTab = 'inventory', noti
     const [restockQty, setRestockQty] = useState(50);
     const [actionMsg, setActionMsg] = useState('');
 
-    useEffect(() => {
-        setSubTab(initialSubTab);
-    }, [initialSubTab]);
-
     const loadAllData = async () => {
         try {
             setLoading(true);
@@ -76,7 +72,25 @@ export default function DistributorDashboard({ initialSubTab = 'inventory', noti
     };
 
     useEffect(() => {
-        loadAllData();
+        let active = true;
+        Promise.all([
+            api.getDistributorStats(),
+            api.getOrders(),
+            api.getDistributorInventory(),
+            api.getStockLedger()
+        ])
+            .then(([s, o, inv, led]) => {
+                if (!active) return;
+                setStats(s);
+                setOrders(o);
+                setInventory(inv);
+                setLedger(led);
+            })
+            .catch(err => console.error('Failed to load distributor data:', err))
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => { active = false; };
     }, []);
 
     const switchTab = (tab) => {
