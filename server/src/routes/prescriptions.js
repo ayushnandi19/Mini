@@ -4,7 +4,7 @@ const db = require('../db/db');
 const { releaseOrderReservationsAndCredit } = require('../db/orderHelpers');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
-router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), (req, res) => {
+router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), async (req, res) => {
     try {
         const query = `
             SELECT 
@@ -25,10 +25,10 @@ router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), (req, r
             ORDER BY p.prescription_id DESC
         `;
 
-        const prescriptions = db.prepare(query).all();
+        const prescriptions = await db.prepare(query).all();
 
         for (const p of prescriptions) {
-            p.items = db.prepare(`
+            p.items = await db.prepare(`
                 SELECT oi.quantity, m.name, m.generic_name
                 FROM order_items oi
                 JOIN medicines m ON oi.medicine_id = m.medicine_id
@@ -43,7 +43,7 @@ router.get('/', authenticateToken, requireRole('DOCTOR', 'DISTRIBUTOR'), (req, r
     }
 });
 
-router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) => {
+router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), async (req, res) => {
     try {
         const { status, notes } = req.body;
         const prescriptionId = req.params.id;
@@ -52,7 +52,7 @@ router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) =
             return res.status(400).json({ error: "Status must be either 'VERIFIED' or 'REJECTED'." });
         }
 
-        const rx = db.prepare('SELECT * FROM prescriptions WHERE prescription_id = ?').get(prescriptionId);
+        const rx = await db.prepare('SELECT * FROM prescriptions WHERE prescription_id = ?').get(prescriptionId);
         if (!rx) {
             return res.status(404).json({ error: 'Prescription record not found.' });
         }
@@ -60,23 +60,23 @@ router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) =
             return res.status(400).json({ error: `Prescription is already ${rx.status}.` });
         }
 
-        const order = db.prepare('SELECT * FROM orders WHERE order_id = ?').get(rx.order_id);
+        const order = await db.prepare('SELECT * FROM orders WHERE order_id = ?').get(rx.order_id);
 
-        db.transaction(() => {
-            db.prepare(`
+        await db.transaction(async () => {
+            await db.prepare(`
                 UPDATE prescriptions 
                 SET status = ?, doctor_id = ?, notes = ?, verified_at = CURRENT_TIMESTAMP
                 WHERE prescription_id = ?
             `).run(status, req.user.userId, notes || null, prescriptionId);
 
-            db.prepare('UPDATE orders SET prescription_status = ? WHERE order_id = ?').run(status, rx.order_id);
+            await db.prepare('UPDATE orders SET prescription_status = ? WHERE order_id = ?').run(status, rx.order_id);
 
             if (status === 'REJECTED' && order && !['DELIVERED', 'CANCELLED'].includes(order.status)) {
-                releaseOrderReservationsAndCredit(order, req.user.userId, 'Released on prescription rejection');
+                await releaseOrderReservationsAndCredit(order, req.user.userId, 'Released on prescription rejection');
 
-                const shopUser = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(order.user_id);
+                const shopUser = await db.prepare('SELECT phone FROM users WHERE user_id = ?').get(order.user_id);
                 if (shopUser && shopUser.phone) {
-                    db.prepare(`
+                    await db.prepare(`
                         INSERT INTO sms_log (order_id, stage, phone, message, status)
                         VALUES (?, 'CANCELLED', ?, ?, 'SENT')
                     `).run(
@@ -86,7 +86,7 @@ router.put('/:id/verify', authenticateToken, requireRole('DOCTOR'), (req, res) =
                     );
                 }
             }
-        })();
+        });
 
         res.json({
             message: `Prescription has been ${status}.`,

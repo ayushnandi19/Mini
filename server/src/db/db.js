@@ -1,89 +1,141 @@
 const path = require('path');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
+const { AsyncLocalStorage } = require('async_hooks');
+const { createClient } = require('@libsql/client');
 
-const dbPath = path.resolve(__dirname, 'pharmacy.db');
 const schemaPath = path.resolve(__dirname, 'schema.sql');
+const tursoUrl = process.env.TURSO_DATABASE_URL ? process.env.TURSO_DATABASE_URL.trim() : '';
+const tursoAuthToken = process.env.TURSO_AUTH_TOKEN ? process.env.TURSO_AUTH_TOKEN.trim() : undefined;
+const localDbPath = process.env.DB_PATH
+    ? path.resolve(process.env.DB_PATH)
+    : path.resolve(__dirname, 'pharmacy.db');
 
-let db;
+const isRemote = Boolean(tursoUrl);
+const dbUrl = isRemote ? tursoUrl : pathToFileURL(localDbPath).href;
 
-try {
-    const Database = require('better-sqlite3');
-    db = new Database(dbPath, {});
-    db.pragma('journal_mode = WAL');
-    db.pragma('foreign_keys = ON');
-} catch (err) {
-    const { DatabaseSync } = require('node:sqlite');
-    const rawDb = new DatabaseSync(dbPath);
+const client = createClient(
+    isRemote
+        ? { url: dbUrl, authToken: tursoAuthToken }
+        : { url: dbUrl }
+);
 
-    rawDb.exec('PRAGMA journal_mode = WAL;');
-    rawDb.exec('PRAGMA foreign_keys = ON;');
+const txStorage = new AsyncLocalStorage();
+let initPromise = null;
 
-    let inTransaction = false;
+function normalizeArgs(params) {
+    const raw = params.length === 1 && Array.isArray(params[0]) ? params[0] : params;
+    return raw.map(v => (v === undefined ? null : v));
+}
 
-    db = {
-        _raw: rawDb,
-        pragma(cmd) {
-            return rawDb.exec(`PRAGMA ${cmd};`);
+async function init() {
+    if (!initPromise) {
+        initPromise = (async () => {
+            const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+            if (!isRemote) {
+                await client.execute('PRAGMA journal_mode = WAL;');
+            }
+            await client.execute('PRAGMA foreign_keys = ON;');
+            await client.executeMultiple(schemaSql);
+            console.log(
+                isRemote
+                    ? `Turso/libSQL connected: ${dbUrl}`
+                    : `SQLite/libSQL connected: ${localDbPath}`
+            );
+        })().catch(err => {
+            initPromise = null;
+            throw err;
+        });
+    }
+    return initPromise;
+}
+
+function getExecutor() {
+    return txStorage.getStore() || client;
+}
+
+function prepare(sql) {
+    return {
+        async get(...params) {
+            await init();
+            const res = await getExecutor().execute({
+                sql,
+                args: normalizeArgs(params)
+            });
+            return res.rows[0];
         },
-        exec(sql) {
-            return rawDb.exec(sql);
+        async all(...params) {
+            await init();
+            const res = await getExecutor().execute({
+                sql,
+                args: normalizeArgs(params)
+            });
+            return res.rows;
         },
-        prepare(sql) {
-            const stmt = rawDb.prepare(sql);
+        async run(...params) {
+            await init();
+            const res = await getExecutor().execute({
+                sql,
+                args: normalizeArgs(params)
+            });
             return {
-                all(...params) {
-                    if (params.length === 1 && Array.isArray(params[0])) {
-                        return stmt.all(...params[0]);
-                    }
-                    return stmt.all(...params);
-                },
-                get(...params) {
-                    if (params.length === 1 && Array.isArray(params[0])) {
-                        return stmt.get(...params[0]);
-                    }
-                    return stmt.get(...params);
-                },
-                run(...params) {
-                    let result;
-                    if (params.length === 1 && Array.isArray(params[0])) {
-                        result = stmt.run(...params[0]);
-                    } else {
-                        result = stmt.run(...params);
-                    }
-                    return {
-                        changes: Number(result.changes),
-                        lastInsertRowid: Number(result.lastInsertRowid)
-                    };
-                }
-            };
-        },
-        transaction(fn) {
-            return function (...args) {
-                if (inTransaction) {
-                    return fn(...args);
-                }
-                rawDb.exec('BEGIN');
-                inTransaction = true;
-                try {
-                    const result = fn(...args);
-                    rawDb.exec('COMMIT');
-                    inTransaction = false;
-                    return result;
-                } catch (txErr) {
-                    try {
-                        rawDb.exec('ROLLBACK');
-                    } catch (_) {}
-                    inTransaction = false;
-                    throw txErr;
-                }
+                changes: Number(res.rowsAffected || 0),
+                lastInsertRowid: res.lastInsertRowid !== undefined && res.lastInsertRowid !== null
+                    ? Number(res.lastInsertRowid)
+                    : 0
             };
         }
     };
 }
 
-const schemaSql = fs.readFileSync(schemaPath, 'utf8');
-db.exec(schemaSql);
+async function exec(sql) {
+    await init();
+    return getExecutor().executeMultiple(sql);
+}
 
-console.log('SQLite connected:', dbPath);
+async function batch(statements) {
+    await init();
+    const normalized = statements.map(s => ({
+        sql: s.sql,
+        args: normalizeArgs(s.args || [])
+    }));
+    const activeTx = txStorage.getStore();
+    if (activeTx) {
+        return activeTx.batch(normalized);
+    }
+    return client.batch(normalized, 'write');
+}
 
-module.exports = db;
+async function transaction(fn) {
+    await init();
+    const existingTx = txStorage.getStore();
+    if (existingTx) {
+        return fn();
+    }
+
+    const tx = await client.transaction('write');
+    try {
+        const result = await txStorage.run(tx, fn);
+        await tx.commit();
+        return result;
+    } catch (err) {
+        try {
+            await tx.rollback();
+        } catch (_) {}
+        throw err;
+    } finally {
+        try {
+            tx.close();
+        } catch (_) {}
+    }
+}
+
+module.exports = {
+    client,
+    isRemote,
+    init,
+    prepare,
+    exec,
+    batch,
+    transaction
+};

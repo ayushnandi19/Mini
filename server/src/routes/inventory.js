@@ -6,9 +6,9 @@ const { batchLockManager } = require('../engines/locks/mutex');
 
 router.use(authenticateToken, requireRole('DISTRIBUTOR'));
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
-        const medicines = db.prepare(`
+        const medicines = await db.prepare(`
             SELECT 
                 m.medicine_id,
                 m.name,
@@ -27,7 +27,7 @@ router.get('/', (req, res) => {
             ORDER BY m.name ASC
         `).all();
 
-        const batches = db.prepare(`
+        const batches = await db.prepare(`
             SELECT 
                 b.batch_id,
                 b.medicine_id,
@@ -74,7 +74,7 @@ router.put('/batches/:id', async (req, res) => {
 
     try {
         const result = await batchLockManager.withLock(batchId, async () => {
-            const batch = db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId);
+            const batch = await db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId);
             if (!batch) {
                 return { status: 404, data: { error: 'Batch not found.' } };
             }
@@ -90,17 +90,17 @@ router.put('/batches/:id', async (req, res) => {
                 };
             }
 
-            const updatedBatch = db.transaction(() => {
+            const updatedBatch = await db.transaction(async () => {
                 const newOnHand = batch.qty_on_hand + qtyToAdd;
                 
-                db.prepare(`
+                await db.prepare(`
                     UPDATE batches 
                     SET qty_on_hand = ?, expiry_date = ?, batch_no = ?
                     WHERE batch_id = ?
                 `).run(newOnHand, newExpiry, newBatchNo, batchId);
 
                 if (qtyToAdd !== 0) {
-                    db.prepare(`
+                    await db.prepare(`
                         INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes)
                         VALUES (?, NULL, ?, ?, ?, ?, ?)
                     `).run(
@@ -113,8 +113,8 @@ router.put('/batches/:id', async (req, res) => {
                     );
                 }
 
-                return db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId);
-            })();
+                return await db.prepare('SELECT * FROM batches WHERE batch_id = ?').get(batchId);
+            });
 
             return {
                 status: 200,
@@ -148,20 +148,20 @@ router.post('/batches', async (req, res) => {
             return res.status(400).json({ error: 'Expiry date cannot be in the past for newly received stock.' });
         }
 
-        const med = db.prepare('SELECT medicine_id, name FROM medicines WHERE medicine_id = ?').get(medicine_id);
+        const med = await db.prepare('SELECT medicine_id, name FROM medicines WHERE medicine_id = ?').get(medicine_id);
         if (!med) {
             return res.status(404).json({ error: 'Medicine not found.' });
         }
 
-        const addBatchTx = db.transaction(() => {
-            const batchInsert = db.prepare(`
+        const newBatchId = await db.transaction(async () => {
+            const batchInsert = await db.prepare(`
                 INSERT INTO batches (medicine_id, batch_no, expiry_date, qty_on_hand, qty_reserved)
                 VALUES (?, ?, ?, ?, 0)
             `).run(medicine_id, batch_no.trim(), expiry_date, Number(quantity));
 
             const batchId = batchInsert.lastInsertRowid;
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes)
                 VALUES (?, NULL, ?, 'RECEIVE', ?, ?, ?)
             `).run(
@@ -174,8 +174,6 @@ router.post('/batches', async (req, res) => {
 
             return batchId;
         });
-
-        const newBatchId = addBatchTx();
 
         res.status(201).json({
             message: 'New batch created and stock ledger logged successfully.',

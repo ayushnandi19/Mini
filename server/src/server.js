@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+const db = require('./db/db');
 const authRoutes = require('./routes/auth');
 const medicineRoutes = require('./routes/medicines');
 const orderRoutes = require('./routes/orders');
@@ -31,6 +32,7 @@ app.get('/api/health', (req, res) => {
     res.json({
         status: 'UP',
         service: 'Pharmaceutical Order Management API',
+        storage: db.isRemote ? 'turso' : 'sqlite-local',
         timestamp: new Date().toISOString(),
         team: 16
     });
@@ -63,12 +65,12 @@ app.use((err, req, res, next) => {
     });
 });
 
-function ensureSeeded() {
-    const db = require('./db/db');
-    const row = db.prepare('SELECT COUNT(*) AS count FROM users').get();
+async function ensureSeeded() {
+    await db.init();
+    const row = await db.prepare('SELECT COUNT(*) AS count FROM users').get();
     if (!row || row.count === 0) {
         const seedDatabase = require('./db/seed');
-        seedDatabase();
+        await seedDatabase();
     }
 }
 
@@ -86,14 +88,20 @@ function getLanIPs() {
 }
 
 if (require.main === module) {
-    ensureSeeded();
-    const HOST = process.env.HOST || '0.0.0.0';
-    app.listen(PORT, HOST, () => {
-        console.log(`Pharmaceutical Management Server running on http://localhost:${PORT}`);
-        for (const ip of getLanIPs()) {
-            console.log(`Network / Same Wi-Fi URL: http://${ip}:${PORT}`);
-        }
-    });
+    ensureSeeded()
+        .then(() => {
+            const HOST = process.env.HOST || '0.0.0.0';
+            app.listen(PORT, HOST, () => {
+                console.log(`Pharmaceutical Management Server running on http://localhost:${PORT}`);
+                for (const ip of getLanIPs()) {
+                    console.log(`Network / Same Wi-Fi URL: http://${ip}:${PORT}`);
+                }
+            });
+        })
+        .catch(err => {
+            console.error('Failed to initialize server database:', err);
+            process.exit(1);
+        });
 }
 
 module.exports = app;

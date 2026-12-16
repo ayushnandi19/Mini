@@ -3,14 +3,15 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const db = require('./db');
 
-function seedDatabase() {
+async function seedDatabase() {
     console.log('Starting Database Seeding (Team 16 Pharmaceutical System)...');
+    await db.init();
 
     const salt = bcrypt.genSaltSync(10);
     const defaultPassword = bcrypt.hashSync('password123', salt);
 
-    const runInTx = db.transaction(() => {
-        db.exec(`
+    await db.transaction(async () => {
+        await db.exec(`
             DROP TRIGGER IF EXISTS trg_prevent_stock_ledger_delete;
             DELETE FROM delivery_proof;
             DELETE FROM deliveries;
@@ -36,7 +37,7 @@ function seedDatabase() {
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `);
 
-        const shopUser = insertUser.run(
+        const shopUser = await insertUser.run(
             'shop@citypharma.com',
             defaultPassword,
             'Pranit (City Pharma)',
@@ -46,7 +47,7 @@ function seedDatabase() {
             'Station Road, Hubli, Karnataka 580020'
         );
 
-        const distUser = insertUser.run(
+        const distUser = await insertUser.run(
             'distributor@medix.com',
             defaultPassword,
             'M/S Shivasagar Pharmaceuticals Depot',
@@ -56,7 +57,7 @@ function seedDatabase() {
             'Ward No. 24 Near Gajanan Temple, Kamankhan Bazar Road, Vijayapur-586104'
         );
 
-        const docUser = insertUser.run(
+        const docUser = await insertUser.run(
             'doctor@apollo.com',
             defaultPassword,
             'Dr. Manjunath (KMC)',
@@ -66,7 +67,7 @@ function seedDatabase() {
             'Vidyanagar, Hubli'
         );
 
-        const deliveryUser = insertUser.run(
+        const deliveryUser = await insertUser.run(
             'delivery@express.com',
             defaultPassword,
             'Ramesh Delivery Fleet',
@@ -78,10 +79,8 @@ function seedDatabase() {
 
         const shopUserId = shopUser.lastInsertRowid;
         const distUserId = distUser.lastInsertRowid;
-        const docUserId = docUser.lastInsertRowid;
-        const deliveryUserId = deliveryUser.lastInsertRowid;
 
-        db.prepare(`
+        await db.prepare(`
             INSERT INTO credit_accounts (shop_id, credit_score, credit_limit, credit_used)
             VALUES (?, 780, 50000.0, 4500.0)
         `).run(shopUserId);
@@ -216,7 +215,7 @@ function seedDatabase() {
         let totalBatchCount = 0;
 
         for (const m of coreMedicines) {
-            const medRes = insertMed.run(
+            const medRes = await insertMed.run(
                 m.name,
                 m.generic_name,
                 m.category,
@@ -230,10 +229,10 @@ function seedDatabase() {
             totalMedCount++;
 
             for (const b of m.batches) {
-                const batchRes = insertBatch.run(medId, b.batch_no, b.expiry_date, b.qty_on_hand);
+                const batchRes = await insertBatch.run(medId, b.batch_no, b.expiry_date, b.qty_on_hand);
                 const batchId = batchRes.lastInsertRowid;
                 totalBatchCount++;
-                insertLedger.run(
+                await insertLedger.run(
                     batchId,
                     distUserId,
                     b.qty_on_hand,
@@ -248,7 +247,7 @@ function seedDatabase() {
             const realMeds = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
             for (const m of realMeds) {
                 try {
-                    const medRes = insertMed.run(
+                    const medRes = await insertMed.run(
                         m.name,
                         m.name,
                         m.category || 'General Healthcare',
@@ -262,10 +261,10 @@ function seedDatabase() {
 
                     for (const b of m.batches) {
                         try {
-                            const batchRes = insertBatch.run(medId, b.batch_no, b.expiry_date, b.qty_on_hand);
+                            const batchRes = await insertBatch.run(medId, b.batch_no, b.expiry_date, b.qty_on_hand);
                             const batchId = batchRes.lastInsertRowid;
                             totalBatchCount++;
-                            insertLedger.run(batchId, distUserId, b.qty_on_hand, b.qty_on_hand, 'Marg ERP stock intake');
+                            await insertLedger.run(batchId, distUserId, b.qty_on_hand, b.qty_on_hand, 'Marg ERP stock intake');
                         } catch (err) {
                         }
                     }
@@ -276,27 +275,27 @@ function seedDatabase() {
 
         const doloMed = insertedMedMap['Paracetamol 650mg (Dolo)'];
         if (doloMed) {
-            const doloBatch = db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(doloMed.medicine_id);
-            const order1 = db.prepare(`
+            const doloBatch = await db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(doloMed.medicine_id);
+            const order1 = await db.prepare(`
                 INSERT INTO orders (user_id, status, total_amount, payment_mode, prescription_status, delivery_notes)
                 VALUES (?, 'PLACED', ?, 'CASH', 'NONE', 'Deliver during morning pharmacy hours')
             `).run(shopUserId, doloMed.unit_price * 10);
             const order1Id = order1.lastInsertRowid;
 
-            const item1 = db.prepare(`
+            const item1 = await db.prepare(`
                 INSERT INTO order_items (order_id, medicine_id, quantity, unit_price)
                 VALUES (?, ?, 10, ?)
             `).run(order1Id, doloMed.medicine_id, doloMed.unit_price);
             const item1Id = item1.lastInsertRowid;
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO reservations (item_id, batch_id, quantity, status, queue_seq)
                 VALUES (?, ?, 10, 'ACTIVE', 1)
             `).run(item1Id, doloBatch.batch_id);
 
-            db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 10 WHERE batch_id = ?`).run(doloBatch.batch_id);
+            await db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 10 WHERE batch_id = ?`).run(doloBatch.batch_id);
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO sms_log (order_id, stage, phone, message, status)
                 VALUES (?, 'PLACED', '+91 9876543210', 'Order #1 placed successfully. Total: ₹325.00. Status: PLACED.', 'SENT')
             `).run(order1Id);
@@ -304,32 +303,32 @@ function seedDatabase() {
 
         const amxMed = insertedMedMap['Amoxicillin 500mg Trihydrate'];
         if (amxMed) {
-            const amxBatch = db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(amxMed.medicine_id);
-            const order2 = db.prepare(`
+            const amxBatch = await db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(amxMed.medicine_id);
+            const order2 = await db.prepare(`
                 INSERT INTO orders (user_id, status, total_amount, payment_mode, prescription_status, delivery_notes)
                 VALUES (?, 'PLACED', ?, 'CREDIT', 'PENDING', 'Urgent bacterial infection prescription batch')
             `).run(shopUserId, amxMed.unit_price * 5);
             const order2Id = order2.lastInsertRowid;
 
-            const item2 = db.prepare(`
+            const item2 = await db.prepare(`
                 INSERT INTO order_items (order_id, medicine_id, quantity, unit_price)
                 VALUES (?, ?, 5, ?)
             `).run(order2Id, amxMed.medicine_id, amxMed.unit_price);
             const item2Id = item2.lastInsertRowid;
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO reservations (item_id, batch_id, quantity, status, queue_seq)
                 VALUES (?, ?, 5, 'ACTIVE', 2)
             `).run(item2Id, amxBatch.batch_id);
 
-            db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 5 WHERE batch_id = ?`).run(amxBatch.batch_id);
+            await db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 5 WHERE batch_id = ?`).run(amxBatch.batch_id);
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO prescriptions (order_id, doctor_id, image_url, notes, status)
                 VALUES (?, NULL, 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500', 'Schedule H1 Antibiotic - Doctor clinical clearance required before packing', 'PENDING')
             `).run(order2Id);
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO sms_log (order_id, stage, phone, message, status)
                 VALUES (?, 'PLACED', '+91 9876543210', 'Order #2 placed. Pending doctor prescription verification.', 'SENT')
             `).run(order2Id);
@@ -337,27 +336,27 @@ function seedDatabase() {
 
         const cetMed = insertedMedMap['Cetirizine 10mg (Cetzine)'];
         if (cetMed) {
-            const cetBatch = db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(cetMed.medicine_id);
-            const order3 = db.prepare(`
+            const cetBatch = await db.prepare('SELECT * FROM batches WHERE medicine_id = ? ORDER BY expiry_date ASC LIMIT 1').get(cetMed.medicine_id);
+            const order3 = await db.prepare(`
                 INSERT INTO orders (user_id, status, total_amount, payment_mode, prescription_status, delivery_notes)
                 VALUES (?, 'PACKED', ?, 'CASH', 'NONE', 'Packed in climate-controlled carton')
             `).run(shopUserId, cetMed.unit_price * 20);
             const order3Id = order3.lastInsertRowid;
 
-            const item3 = db.prepare(`
+            const item3 = await db.prepare(`
                 INSERT INTO order_items (order_id, medicine_id, quantity, unit_price)
                 VALUES (?, ?, 20, ?)
             `).run(order3Id, cetMed.medicine_id, cetMed.unit_price);
             const item3Id = item3.lastInsertRowid;
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO reservations (item_id, batch_id, quantity, status, queue_seq)
                 VALUES (?, ?, 20, 'ACTIVE', 3)
             `).run(item3Id, cetBatch.batch_id);
 
-            db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 20 WHERE batch_id = ?`).run(cetBatch.batch_id);
+            await db.prepare(`UPDATE batches SET qty_reserved = qty_reserved + 20 WHERE batch_id = ?`).run(cetBatch.batch_id);
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO sms_log (order_id, stage, phone, message, status)
                 VALUES (?, 'PACKED', '+91 9876543210', 'Order #3 has been PACKED at the distributor warehouse.', 'SENT')
             `).run(order3Id);
@@ -365,12 +364,16 @@ function seedDatabase() {
 
         console.log(`[OK] Seed Complete! ${totalMedCount} medicines, ${totalBatchCount} batches, and 3 active demo orders loaded!`);
     });
-
-    runInTx();
 }
 
 if (require.main === module) {
-    seedDatabase();
+    require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+    seedDatabase()
+        .then(() => process.exit(0))
+        .catch(err => {
+            console.error('Seed failed:', err);
+            process.exit(1);
+        });
 }
 
 module.exports = seedDatabase;

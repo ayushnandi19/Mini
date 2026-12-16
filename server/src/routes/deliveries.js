@@ -5,7 +5,7 @@ const { authenticateToken, requireRole } = require('../middleware/auth');
 const { globalOTPManager } = require('../engines/dsa/otpManager');
 const { resolveCoordinatesFromAddress, calculateDistanceKm } = require('../db/geoHelpers');
 
-router.get('/', authenticateToken, (req, res) => {
+router.get('/', authenticateToken, async (req, res) => {
     try {
         const query = `
             SELECT 
@@ -31,7 +31,7 @@ router.get('/', authenticateToken, (req, res) => {
             ORDER BY d.delivery_id DESC
         `;
 
-        const deliveries = db.prepare(query).all();
+        const deliveries = await db.prepare(query).all();
         res.json(deliveries);
     } catch (err) {
         console.error('Error fetching deliveries:', err);
@@ -39,10 +39,10 @@ router.get('/', authenticateToken, (req, res) => {
     }
 });
 
-router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
+router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), async (req, res) => {
     try {
         const orderId = req.params.orderId;
-        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
+        const delivery = await db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
 
         if (!delivery) {
             return res.status(404).json({ error: 'Delivery record not found.' });
@@ -54,17 +54,17 @@ router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 
             return res.status(400).json({ error: 'Delivery is already out for delivery.' });
         }
 
-        db.prepare("UPDATE deliveries SET status = 'IN_TRANSIT' WHERE order_id = ?").run(orderId);
-        db.prepare("UPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = ?").run(orderId);
+        await db.prepare("UPDATE deliveries SET status = 'IN_TRANSIT' WHERE order_id = ?").run(orderId);
+        await db.prepare("UPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = ?").run(orderId);
 
-        const user = db.prepare(`
+        const user = await db.prepare(`
             SELECT u.phone FROM users u 
             JOIN orders o ON u.user_id = o.user_id 
             WHERE o.order_id = ?
         `).get(orderId);
 
         if (user && user.phone) {
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO sms_log (order_id, stage, phone, message, status)
                 VALUES (?, 'OUT_FOR_DELIVERY', ?, ?, 'SENT')
             `).run(
@@ -81,10 +81,10 @@ router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 
     }
 });
 
-router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
+router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), async (req, res) => {
     try {
         const orderId = req.params.orderId;
-        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
+        const delivery = await db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
 
         if (!delivery) {
             return res.status(404).json({ error: 'Delivery record not found for this order.' });
@@ -95,14 +95,14 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
 
         const { otp, expiresAt } = globalOTPManager.generateOTP(orderId);
 
-        const user = db.prepare(`
+        const user = await db.prepare(`
             SELECT u.phone, u.name FROM users u
             JOIN orders o ON u.user_id = o.user_id
             WHERE o.order_id = ?
         `).get(orderId);
 
         if (user && user.phone) {
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO sms_log (order_id, stage, phone, message, status)
                 VALUES (?, 'OTP_GENERATED', ?, ?, 'SENT')
             `).run(
@@ -124,7 +124,7 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
     }
 });
 
-router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), (req, res) => {
+router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT', 'DISTRIBUTOR'), async (req, res) => {
     try {
         const orderId = req.params.orderId;
         const { otp, latitude, longitude, receiverName } = req.body;
@@ -133,15 +133,12 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
             return res.status(400).json({ error: 'OTP is required for doorstep verification.' });
         }
 
-        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
+        const delivery = await db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
         if (!delivery) {
             return res.status(404).json({ error: 'Delivery record not found.' });
         }
         if (delivery.status === 'DELIVERED') {
             return res.status(400).json({ error: 'Order has already been delivered.' });
-        }
-        if (delivery.status === 'IN_TRANSIT') {
-            return res.status(400).json({ error: 'Delivery is already out for delivery.' });
         }
 
         const parsedLat = latitude !== undefined && latitude !== null && latitude !== '' ? Number(latitude) : null;
@@ -150,7 +147,7 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
             return res.status(400).json({ error: 'Invalid GPS coordinates provided.' });
         }
 
-        const recipientRow = db.prepare(`
+        const recipientRow = await db.prepare(`
             SELECT u.name, u.shop_name FROM orders o
             JOIN users u ON o.user_id = u.user_id
             WHERE o.order_id = ?
@@ -164,21 +161,21 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
             return res.status(400).json({ error: verifyResult.reason });
         }
 
-        const completeDelivery = db.transaction(() => {
-            db.prepare(`
+        const proofId = await db.transaction(async () => {
+            await db.prepare(`
                 UPDATE deliveries 
                 SET status = 'DELIVERED', delivered_at = CURRENT_TIMESTAMP
                 WHERE order_id = ?
             `).run(orderId);
 
-            const proofRes = db.prepare(`
+            const proofRes = await db.prepare(`
                 INSERT INTO delivery_proof (delivery_id, latitude, longitude, otp_confirmed, receiver_name)
                 VALUES (?, ?, ?, 1, ?)
             `).run(delivery.delivery_id, parsedLat, parsedLng, resolvedReceiver);
 
-            db.prepare("UPDATE orders SET status = 'DELIVERED' WHERE order_id = ?").run(orderId);
+            await db.prepare("UPDATE orders SET status = 'DELIVERED' WHERE order_id = ?").run(orderId);
 
-            const reservations = db.prepare(`
+            const reservations = await db.prepare(`
                 SELECT r.reservation_id, r.batch_id, r.quantity, b.batch_no
                 FROM reservations r
                 JOIN order_items oi ON r.item_id = oi.item_id
@@ -199,8 +196,8 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
             `);
 
             for (const r of reservations) {
-                deductStock.run(r.quantity, r.quantity, r.batch_id);
-                insertLedger.run(
+                await deductStock.run(r.quantity, r.quantity, r.batch_id);
+                await insertLedger.run(
                     r.batch_id,
                     orderId,
                     req.user.userId,
@@ -210,16 +207,16 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
                 );
             }
 
-            db.prepare("UPDATE reservations SET status = 'DISPENSED' WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)").run(orderId);
+            await db.prepare("UPDATE reservations SET status = 'DISPENSED' WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)").run(orderId);
 
-            const user = db.prepare(`
+            const user = await db.prepare(`
                 SELECT u.phone FROM users u 
                 JOIN orders o ON u.user_id = o.user_id 
                 WHERE o.order_id = ?
             `).get(orderId);
 
             if (user && user.phone) {
-                db.prepare(`
+                await db.prepare(`
                     INSERT INTO sms_log (order_id, stage, phone, message, status)
                     VALUES (?, 'DELIVERED', ?, ?, 'SENT')
                 `).run(
@@ -231,8 +228,6 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
 
             return proofRes.lastInsertRowid;
         });
-
-        const proofId = completeDelivery();
 
         res.json({
             message: 'OTP verified successfully. Order marked DELIVERED and stock dispensed.',
@@ -246,10 +241,10 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
     }
 });
 
-router.get('/:orderId/route', authenticateToken, (req, res) => {
+router.get('/:orderId/route', authenticateToken, async (req, res) => {
     try {
         const orderId = req.params.orderId;
-        const order = db.prepare(`
+        const order = await db.prepare(`
             SELECT o.order_id, u.shop_name, u.phone, u.address, dp.latitude, dp.longitude
             FROM orders o
             JOIN users u ON o.user_id = u.user_id
@@ -262,7 +257,7 @@ router.get('/:orderId/route', authenticateToken, (req, res) => {
             return res.status(404).json({ error: 'Order not found.' });
         }
 
-        const warehouse = db.prepare(`
+        const warehouse = await db.prepare(`
             SELECT shop_name, address FROM users WHERE role = 'DISTRIBUTOR' ORDER BY user_id ASC LIMIT 1
         `).get();
 

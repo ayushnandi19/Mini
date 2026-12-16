@@ -36,7 +36,7 @@ function makeRequest(method, path, body = null, token = null) {
 
 async function runTests() {
     console.log('Starting Automated Backend & Algorithm Tests...');
-    seedDatabase();
+    await seedDatabase();
 
     await new Promise(resolve => {
         server = app.listen(PORT, resolve);

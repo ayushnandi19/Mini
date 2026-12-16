@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
         const { search = '', category = '' } = req.query;
 
@@ -40,7 +40,7 @@ router.get('/', (req, res) => {
 
         query += ` GROUP BY m.medicine_id ORDER BY m.name ASC`;
 
-        const medicines = db.prepare(query).all(...params);
+        const medicines = await db.prepare(query).all(...params);
         res.json(medicines);
     } catch (err) {
         console.error('Error fetching medicines:', err);
@@ -48,14 +48,14 @@ router.get('/', (req, res) => {
     }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
     try {
-        const medicine = db.prepare('SELECT * FROM medicines WHERE medicine_id = ?').get(req.params.id);
+        const medicine = await db.prepare('SELECT * FROM medicines WHERE medicine_id = ?').get(req.params.id);
         if (!medicine) {
             return res.status(404).json({ error: 'Medicine not found.' });
         }
 
-        const batches = db.prepare(`
+        const batches = await db.prepare(`
             SELECT batch_id, batch_no, expiry_date, qty_on_hand, qty_reserved,
                    (qty_on_hand - qty_reserved) as available_qty
             FROM batches
@@ -73,7 +73,7 @@ router.get('/:id', (req, res) => {
     }
 });
 
-router.post('/', authenticateToken, requireRole('DISTRIBUTOR'), (req, res) => {
+router.post('/', authenticateToken, requireRole('DISTRIBUTOR'), async (req, res) => {
     try {
         const { 
             name, 
@@ -99,7 +99,7 @@ router.post('/', authenticateToken, requireRole('DISTRIBUTOR'), (req, res) => {
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `);
 
-        const result = insert.run(
+        const result = await insert.run(
             name.trim(),
             generic_name ? generic_name.trim() : null,
             category.trim(),

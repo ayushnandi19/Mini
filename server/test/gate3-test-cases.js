@@ -47,6 +47,7 @@ async function runGate3TestSuite() {
     console.log('  SPRINT 2 / GATE 3 MANDATORY TEST CASE REGISTER (TEAM 16)');
     console.log('----------------------------------------\n');
 
+    await db.init();
     await new Promise(res => { server = app.listen(PORT, res); });
 
     try {
@@ -160,27 +161,27 @@ async function runGate3TestSuite() {
         console.log('\n--- GROUP 2: ENGINE E3 (DBMS - Shubham Hanji) ---');
 
         {
-            const med = db.prepare('SELECT medicine_id, unit_price FROM medicines WHERE unit_price > 0 LIMIT 1').get();
-            const batch = db.prepare('SELECT batch_id FROM batches WHERE medicine_id = ? AND qty_on_hand >= 30 LIMIT 1').get(med.medicine_id);
-            const user = db.prepare("SELECT user_id FROM users WHERE role = 'SHOP_OWNER' LIMIT 1").get();
+            const med = await db.prepare('SELECT medicine_id, unit_price FROM medicines WHERE unit_price > 0 LIMIT 1').get();
+            const batch = await db.prepare('SELECT batch_id FROM batches WHERE medicine_id = ? AND qty_on_hand >= 30 LIMIT 1').get(med.medicine_id);
+            const user = await db.prepare("SELECT user_id FROM users WHERE role = 'SHOP_OWNER' LIMIT 1").get();
 
             let orderId;
-            db.transaction(() => {
-                const o = db.prepare("INSERT INTO orders (user_id, status, total_amount, payment_mode) VALUES (?, 'PLACED', ?, 'CASH')")
+            await db.transaction(async () => {
+                const o = await db.prepare("INSERT INTO orders (user_id, status, total_amount, payment_mode) VALUES (?, 'PLACED', ?, 'CASH')")
                     .run(user.user_id, med.unit_price * 10);
                 orderId = o.lastInsertRowid;
-                const it = db.prepare("INSERT INTO order_items (order_id, medicine_id, quantity, unit_price) VALUES (?, ?, 10, ?)")
+                const it = await db.prepare("INSERT INTO order_items (order_id, medicine_id, quantity, unit_price) VALUES (?, ?, 10, ?)")
                     .run(orderId, med.medicine_id, med.unit_price);
-                db.prepare("INSERT INTO reservations (item_id, batch_id, quantity, status, queue_seq) VALUES (?, ?, 10, 'ACTIVE', 99)")
+                await db.prepare("INSERT INTO reservations (item_id, batch_id, quantity, status, queue_seq) VALUES (?, ?, 10, 'ACTIVE', 99)")
                     .run(it.lastInsertRowid, batch.batch_id);
-                db.prepare("INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes) VALUES (?, ?, ?, 'RESERVE', -10, 90, 'Test Order')")
+                await db.prepare("INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes) VALUES (?, ?, ?, 'RESERVE', -10, 90, 'Test Order')")
                     .run(batch.batch_id, orderId, user.user_id);
-            })();
+            });
 
-            const hasOrder = db.prepare('SELECT order_id FROM orders WHERE order_id = ?').get(orderId);
-            const hasItems = db.prepare('SELECT item_id FROM order_items WHERE order_id = ?').get(orderId);
-            const hasRes = db.prepare('SELECT reservation_id FROM reservations WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)').get(orderId);
-            const hasLedger = db.prepare('SELECT ledger_id FROM stock_ledger WHERE order_id = ?').get(orderId);
+            const hasOrder = await db.prepare('SELECT order_id FROM orders WHERE order_id = ?').get(orderId);
+            const hasItems = await db.prepare('SELECT item_id FROM order_items WHERE order_id = ?').get(orderId);
+            const hasRes = await db.prepare('SELECT reservation_id FROM reservations WHERE item_id IN (SELECT item_id FROM order_items WHERE order_id = ?)').get(orderId);
+            const hasLedger = await db.prepare('SELECT ledger_id FROM stock_ledger WHERE order_id = ?').get(orderId);
 
             const passed = Boolean(hasOrder && hasItems && hasRes && hasLedger);
             recordResult('TC-E3-01', 'E3', 'FR-10 normal', 'Multi-table atomic write on order submission', passed,
@@ -188,24 +189,24 @@ async function runGate3TestSuite() {
         }
 
         {
-            const countBefore = db.prepare('SELECT COUNT(*) as count FROM orders').get().count;
+            const countBefore = (await db.prepare('SELECT COUNT(*) as count FROM orders').get()).count;
             try {
-                db.transaction(() => {
-                    db.prepare("INSERT INTO orders (user_id, status, total_amount, payment_mode) VALUES (1, 'PLACED', 500, 'CASH')").run();
+                await db.transaction(async () => {
+                    await db.prepare("INSERT INTO orders (user_id, status, total_amount, payment_mode) VALUES (1, 'PLACED', 500, 'CASH')").run();
                     throw new Error('SIMULATED_SHORTAGE');
-                })();
+                });
             } catch {}
-            const countAfter = db.prepare('SELECT COUNT(*) as count FROM orders').get().count;
+            const countAfter = (await db.prepare('SELECT COUNT(*) as count FROM orders').get()).count;
             const passed = countBefore === countAfter;
             recordResult('TC-E3-02', 'E3', 'FR-10 failure', 'Rollback verification: shortage leaves zero partial rows', passed,
                 `Transaction rolled back: orders count unchanged (${countBefore} -> ${countAfter})`);
         }
 
         {
-            const targetBatch = db.prepare('SELECT batch_id FROM batches LIMIT 1').get();
+            const targetBatch = await db.prepare('SELECT batch_id FROM batches LIMIT 1').get();
             let checkFailed = false;
             try {
-                db.prepare('UPDATE batches SET qty_reserved = qty_on_hand + 1 WHERE batch_id = ?').run(targetBatch.batch_id);
+                await db.prepare('UPDATE batches SET qty_reserved = qty_on_hand + 1 WHERE batch_id = ?').run(targetBatch.batch_id);
             } catch (err) {
                 checkFailed = err.message.includes('CHECK');
             }
@@ -214,10 +215,10 @@ async function runGate3TestSuite() {
         }
 
         {
-            const targetBatch = db.prepare('SELECT batch_id FROM batches LIMIT 1').get();
+            const targetBatch = await db.prepare('SELECT batch_id FROM batches LIMIT 1').get();
             let checkFailed = false;
             try {
-                db.prepare('UPDATE batches SET qty_on_hand = -5 WHERE batch_id = ?').run(targetBatch.batch_id);
+                await db.prepare('UPDATE batches SET qty_on_hand = -5 WHERE batch_id = ?').run(targetBatch.batch_id);
             } catch (err) {
                 checkFailed = err.message.includes('CHECK');
             }
@@ -228,7 +229,7 @@ async function runGate3TestSuite() {
         {
             let checkFailed = false;
             try {
-                db.prepare('UPDATE credit_accounts SET credit_used = credit_limit + 1000 WHERE shop_id = (SELECT shop_id FROM credit_accounts LIMIT 1)').run();
+                await db.prepare('UPDATE credit_accounts SET credit_used = credit_limit + 1000 WHERE shop_id = (SELECT shop_id FROM credit_accounts LIMIT 1)').run();
             } catch (err) {
                 checkFailed = err.message.includes('CHECK');
             }
@@ -237,16 +238,16 @@ async function runGate3TestSuite() {
         }
 
         {
-            const firstLedger = db.prepare('SELECT ledger_id FROM stock_ledger LIMIT 1').get();
+            const firstLedger = await db.prepare('SELECT ledger_id FROM stock_ledger LIMIT 1').get();
             let updateBlocked = false;
             let deleteBlocked = false;
             try {
-                db.prepare('UPDATE stock_ledger SET qty_change = 0 WHERE ledger_id = ?').run(firstLedger.ledger_id);
+                await db.prepare('UPDATE stock_ledger SET qty_change = 0 WHERE ledger_id = ?').run(firstLedger.ledger_id);
             } catch (err) {
                 updateBlocked = err.message.includes('append-only');
             }
             try {
-                db.prepare('DELETE FROM stock_ledger WHERE ledger_id = ?').run(firstLedger.ledger_id);
+                await db.prepare('DELETE FROM stock_ledger WHERE ledger_id = ?').run(firstLedger.ledger_id);
             } catch (err) {
                 deleteBlocked = err.message.includes('append-only');
             }
@@ -258,7 +259,7 @@ async function runGate3TestSuite() {
         {
             let fkBlocked = false;
             try {
-                db.prepare('INSERT INTO order_items (order_id, medicine_id, quantity, unit_price) VALUES (999999, 1, 5, 20)').run();
+                await db.prepare('INSERT INTO order_items (order_id, medicine_id, quantity, unit_price) VALUES (999999, 1, 5, 20)').run();
             } catch (err) {
                 fkBlocked = err.message.includes('FOREIGN KEY');
             }
@@ -368,7 +369,7 @@ async function runGate3TestSuite() {
         }
 
         {
-            const order = db.prepare("SELECT order_id FROM orders WHERE status = 'PLACED' LIMIT 1").get();
+            const order = await db.prepare("SELECT order_id FROM orders WHERE status = 'PLACED' LIMIT 1").get();
             const res = await request('PATCH', `/api/orders/${order.order_id}/status`, { action: 'DISPATCH' }, distToken);
             const passed = res.status === 400;
             recordResult('TC-E1-03', 'E1', 'FR-03 failure', 'Invalid state transition rejected (PLACED -> DISPATCHED)', passed,
@@ -376,7 +377,7 @@ async function runGate3TestSuite() {
         }
 
         {
-            const rxOrder = db.prepare(`
+            const rxOrder = await db.prepare(`
                 SELECT o.order_id, p.prescription_id 
                 FROM orders o 
                 JOIN prescriptions p ON o.order_id = p.order_id 

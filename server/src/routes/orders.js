@@ -38,7 +38,7 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
             let rxRequired = false;
 
             for (const it of items) {
-                const med = db.prepare('SELECT * FROM medicines WHERE medicine_id = ?').get(it.medicineId);
+                const med = await db.prepare('SELECT * FROM medicines WHERE medicine_id = ?').get(it.medicineId);
                 if (!med) {
                     throw { status: 404, message: `Medicine ID ${it.medicineId} not found.` };
                 }
@@ -52,7 +52,7 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
             }
 
             if (paymentMode === 'CREDIT') {
-                const credit = db.prepare('SELECT * FROM credit_accounts WHERE shop_id = ?').get(userId);
+                const credit = await db.prepare('SELECT * FROM credit_accounts WHERE shop_id = ?').get(userId);
                 if (!credit) {
                     throw { status: 400, message: 'No credit account found for this shop.' };
                 }
@@ -70,7 +70,7 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
             const involvedBatchIds = [];
 
             for (const it of items) {
-                const candidateBatches = db.prepare(`
+                const candidateBatches = await db.prepare(`
                     SELECT batch_id, medicine_id, batch_no, expiry_date, qty_on_hand, qty_reserved
                     FROM batches
                     WHERE medicine_id = ? AND qty_on_hand > qty_reserved
@@ -97,11 +97,11 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
             }
 
             return await batchLockManager.withLocks(involvedBatchIds, async () => {
-                const executeOrderTransaction = db.transaction(() => {
+                return await db.transaction(async () => {
                     const initialStatus = 'PLACED';
                     const rxStatus = rxRequired ? 'PENDING' : 'NONE';
 
-                    const orderInsert = db.prepare(`
+                    const orderInsert = await db.prepare(`
                         INSERT INTO orders (user_id, status, total_amount, payment_mode, prescription_status, delivery_notes)
                         VALUES (?, ?, ?, ?, ?, ?)
                     `).run(userId, initialStatus, totalAmount, paymentMode, rxStatus, deliveryNotes);
@@ -109,7 +109,7 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
                     const orderId = orderInsert.lastInsertRowid;
 
                     if (rxRequired) {
-                        db.prepare(`
+                        await db.prepare(`
                             INSERT INTO prescriptions (order_id, image_url, status)
                             VALUES (?, ?, 'PENDING')
                         `).run(orderId, prescriptionUrl || 'uploads/sample-prescription.jpg');
@@ -137,13 +137,13 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
                     `);
 
                     for (const ia of itemAllocations) {
-                        const itemRes = insertItem.run(orderId, ia.medicineId, ia.quantity, ia.unitPrice);
+                        const itemRes = await insertItem.run(orderId, ia.medicineId, ia.quantity, ia.unitPrice);
                         const itemId = itemRes.lastInsertRowid;
 
                         for (const b of ia.batches) {
-                            insertReservation.run(itemId, b.batch_id, b.quantity, queueSeq);
-                            updateBatchReserved.run(b.quantity, b.batch_id);
-                            insertLedger.run(
+                            await insertReservation.run(itemId, b.batch_id, b.quantity, queueSeq);
+                            await updateBatchReserved.run(b.quantity, b.batch_id);
+                            await insertLedger.run(
                                 b.batch_id,
                                 orderId,
                                 userId,
@@ -155,16 +155,16 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
                     }
 
                     if (paymentMode === 'CREDIT') {
-                        db.prepare(`
+                        await db.prepare(`
                             UPDATE credit_accounts
                             SET credit_used = credit_used + ?, last_updated = CURRENT_TIMESTAMP
                             WHERE shop_id = ?
                         `).run(totalAmount, userId);
                     }
 
-                    const userRow = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(userId);
+                    const userRow = await db.prepare('SELECT phone FROM users WHERE user_id = ?').get(userId);
                     if (userRow && userRow.phone) {
-                        db.prepare(`
+                        await db.prepare(`
                             INSERT INTO sms_log (order_id, stage, phone, message, status)
                             VALUES (?, 'PLACED', ?, ?, 'SENT')
                         `).run(
@@ -184,8 +184,6 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
                         itemCount: items.length
                     };
                 });
-
-                return executeOrderTransaction();
             });
         });
 
@@ -200,7 +198,7 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
     }
 });
 
-router.get('/', authenticateToken, (req, res) => {
+router.get('/', authenticateToken, async (req, res) => {
     try {
         let query = `
             SELECT 
@@ -229,7 +227,7 @@ router.get('/', authenticateToken, (req, res) => {
 
         query += ` GROUP BY o.order_id ORDER BY o.order_id DESC`;
 
-        const orders = db.prepare(query).all(...params);
+        const orders = await db.prepare(query).all(...params);
         res.json(orders);
     } catch (err) {
         console.error('Error fetching orders:', err);
@@ -237,9 +235,9 @@ router.get('/', authenticateToken, (req, res) => {
     }
 });
 
-router.get('/:id', authenticateToken, (req, res) => {
+router.get('/:id', authenticateToken, async (req, res) => {
     try {
-        const order = db.prepare(`
+        const order = await db.prepare(`
             SELECT 
                 o.*,
                 u.name AS customer_name,
@@ -259,7 +257,7 @@ router.get('/:id', authenticateToken, (req, res) => {
             return res.status(403).json({ error: 'Access denied to this order.' });
         }
 
-        const items = db.prepare(`
+        const items = await db.prepare(`
             SELECT 
                 oi.item_id,
                 oi.medicine_id,
@@ -274,7 +272,7 @@ router.get('/:id', authenticateToken, (req, res) => {
         `).all(req.params.id);
 
         for (const item of items) {
-            item.allocations = db.prepare(`
+            item.allocations = await db.prepare(`
                 SELECT 
                     r.reservation_id,
                     r.batch_id,
@@ -287,9 +285,9 @@ router.get('/:id', authenticateToken, (req, res) => {
             `).all(item.item_id);
         }
 
-        const prescription = db.prepare('SELECT * FROM prescriptions WHERE order_id = ?').get(req.params.id);
-        const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(req.params.id);
-        const smsHistory = db.prepare('SELECT * FROM sms_log WHERE order_id = ? ORDER BY sent_at ASC').all(req.params.id);
+        const prescription = await db.prepare('SELECT * FROM prescriptions WHERE order_id = ?').get(req.params.id);
+        const delivery = await db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(req.params.id);
+        const smsHistory = await db.prepare('SELECT * FROM sms_log WHERE order_id = ? ORDER BY sent_at ASC').all(req.params.id);
 
         res.json({
             ...order,
@@ -304,14 +302,14 @@ router.get('/:id', authenticateToken, (req, res) => {
     }
 });
 
-router.post('/:id/reorder', authenticateToken, requireRole('SHOP_OWNER'), (req, res) => {
+router.post('/:id/reorder', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) => {
     try {
-        const pastOrder = db.prepare('SELECT * FROM orders WHERE order_id = ? AND user_id = ?').get(req.params.id, req.user.userId);
+        const pastOrder = await db.prepare('SELECT * FROM orders WHERE order_id = ? AND user_id = ?').get(req.params.id, req.user.userId);
         if (!pastOrder) {
             return res.status(404).json({ error: 'Past order not found.' });
         }
 
-        const pastItems = db.prepare(`
+        const pastItems = await db.prepare(`
             SELECT oi.medicine_id, oi.quantity, m.name, m.unit_price, m.prescription_required,
                    COALESCE(SUM(b.qty_on_hand - b.qty_reserved), 0) AS current_available
             FROM order_items oi
@@ -355,12 +353,12 @@ router.post('/:id/reorder', authenticateToken, requireRole('SHOP_OWNER'), (req, 
     }
 });
 
-router.patch('/:id/status', authenticateToken, requireRole('DISTRIBUTOR'), (req, res) => {
+router.patch('/:id/status', authenticateToken, requireRole('DISTRIBUTOR'), async (req, res) => {
     try {
         const { action } = req.body;
         const orderId = req.params.id;
 
-        const order = db.prepare('SELECT * FROM orders WHERE order_id = ?').get(orderId);
+        const order = await db.prepare('SELECT * FROM orders WHERE order_id = ?').get(orderId);
         if (!order) {
             return res.status(404).json({ error: 'Order not found.' });
         }
@@ -377,23 +375,23 @@ router.patch('/:id/status', authenticateToken, requireRole('DISTRIBUTOR'), (req,
                 return res.status(400).json({ error: 'Cannot pack: Prescription was rejected by doctor.' });
             }
             newStatus = 'PACKED';
-            db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
+            await db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
         } else if (action === 'DISPATCH') {
             if (order.status !== 'PACKED') {
                 return res.status(400).json({ error: `Cannot DISPATCH order in status '${order.status}'. Must be PACKED.` });
             }
             newStatus = 'DISPATCHED';
 
-            const agent = db.prepare("SELECT user_id FROM users WHERE role = 'DELIVERY_AGENT' LIMIT 1").get();
+            const agent = await db.prepare("SELECT user_id FROM users WHERE role = 'DELIVERY_AGENT' LIMIT 1").get();
             const agentId = agent ? agent.user_id : null;
 
-            db.transaction(() => {
-                db.prepare(`
+            await db.transaction(async () => {
+                await db.prepare(`
                     INSERT INTO deliveries (order_id, agent_id, status, dispatched_at)
                     VALUES (?, ?, 'ASSIGNED', CURRENT_TIMESTAMP)
                 `).run(orderId, agentId);
-                db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
-            })();
+                await db.prepare('UPDATE orders SET status = ? WHERE order_id = ?').run(newStatus, orderId);
+            });
 
         } else if (action === 'CANCEL') {
             if (['DELIVERED', 'CANCELLED'].includes(order.status)) {
@@ -401,16 +399,16 @@ router.patch('/:id/status', authenticateToken, requireRole('DISTRIBUTOR'), (req,
             }
             newStatus = 'CANCELLED';
 
-            db.transaction(() => {
-                releaseOrderReservationsAndCredit(order, req.user.userId, 'Released on order cancellation');
-            })();
+            await db.transaction(async () => {
+                await releaseOrderReservationsAndCredit(order, req.user.userId, 'Released on order cancellation');
+            });
         } else {
             return res.status(400).json({ error: 'Invalid action. Must be PACK, DISPATCH, or CANCEL.' });
         }
 
-        const user = db.prepare('SELECT phone FROM users WHERE user_id = ?').get(order.user_id);
+        const user = await db.prepare('SELECT phone FROM users WHERE user_id = ?').get(order.user_id);
         if (user && user.phone) {
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO sms_log (order_id, stage, phone, message, status)
                 VALUES (?, ?, ?, ?, 'SENT')
             `).run(

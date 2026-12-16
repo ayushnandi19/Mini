@@ -17,7 +17,7 @@
 
 ## System Architecture
 - **Client (Frontend):** React (Vite) + Custom CSS Design Tokens + Lucide Icons + OpenStreetMap / Route Map
-- **Server (Backend):** Node.js + Express.js + SQLite (`better-sqlite3`) + JWT Auth + Bcrypt
+- **Server (Backend):** Node.js + Express.js + Turso/libSQL (`@libsql/client`, SQLite-compatible) + JWT Auth + Bcrypt
 - **Core Algorithms:**
   - `FEFO` Batch Allocation using stable $O(n \log n)$ Merge Sort
   - `FIFO` Order Queue using sequential queue synchronization
@@ -40,7 +40,7 @@ npm run build         # Builds production client bundle
 
 ### Deployment Environment Variables
 - **Frontend (`client/.env`):** `VITE_API_URL` (backend base URL when deployed separately on Vercel/Render)
-- **Backend (`server/.env`):** `PORT`, `JWT_SECRET`, optional `WAREHOUSE_LAT` / `WAREHOUSE_LNG` (defaults resolved automatically from warehouse address)
+- **Backend (`server/.env`):** `PORT`, `JWT_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (set Turso credentials on Render for persistent storage across restarts; leave unset locally to use `server/src/db/pharmacy.db`), optional `WAREHOUSE_LAT` / `WAREHOUSE_LNG`
 
 ---
 

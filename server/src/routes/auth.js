@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const db = require('../db/db');
 const { JWT_SECRET, authenticateToken } = require('../middleware/auth');
 
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
     try {
         const { email, password, name, role = 'SHOP_OWNER', shopName, phone, address } = req.body;
         const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -24,7 +24,7 @@ router.post('/register', (req, res) => {
             return res.status(400).json({ error: `Invalid role. Must be one of: ${validRoles.join(', ')}` });
         }
 
-        const existing = db.prepare('SELECT user_id FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
+        const existing = await db.prepare('SELECT user_id FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
         if (existing) {
             return res.status(409).json({ error: 'An account with this email already exists.' });
         }
@@ -36,20 +36,24 @@ router.post('/register', (req, res) => {
         const cleanPhone = typeof phone === 'string' && phone.trim() ? phone.trim() : null;
         const cleanAddress = typeof address === 'string' && address.trim() ? address.trim() : null;
 
-        const insertUser = db.prepare(`
-            INSERT INTO users (email, password_hash, name, role, shop_name, phone, address)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        `);
+        const userId = await db.transaction(async () => {
+            const insertUser = db.prepare(`
+                INSERT INTO users (email, password_hash, name, role, shop_name, phone, address)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `);
 
-        const result = insertUser.run(normalizedEmail, passwordHash, cleanName, role, cleanShop, cleanPhone, cleanAddress);
-        const userId = result.lastInsertRowid;
+            const result = await insertUser.run(normalizedEmail, passwordHash, cleanName, role, cleanShop, cleanPhone, cleanAddress);
+            const newUserId = result.lastInsertRowid;
 
-        if (role === 'SHOP_OWNER') {
-            db.prepare(`
-                INSERT INTO credit_accounts (shop_id, credit_score, credit_limit, credit_used)
-                VALUES (?, 750, 50000.0, 0.0)
-            `).run(userId);
-        }
+            if (role === 'SHOP_OWNER') {
+                await db.prepare(`
+                    INSERT INTO credit_accounts (shop_id, credit_score, credit_limit, credit_used)
+                    VALUES (?, 750, 50000.0, 0.0)
+                `).run(newUserId);
+            }
+
+            return newUserId;
+        });
 
         const token = jwt.sign(
             { userId, email: normalizedEmail, name: cleanName, role, shopName: cleanShop },
@@ -68,7 +72,7 @@ router.post('/register', (req, res) => {
     }
 });
 
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
         const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -77,7 +81,7 @@ router.post('/login', (req, res) => {
             return res.status(400).json({ error: 'Email and password are required.' });
         }
 
-        const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
+        const user = await db.prepare('SELECT * FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
         if (!user) {
             return res.status(401).json({ error: 'Invalid email or password.' });
         }
@@ -111,22 +115,27 @@ router.post('/login', (req, res) => {
     }
 });
 
-router.get('/me', authenticateToken, (req, res) => {
-    const user = db.prepare(`
-        SELECT user_id, email, name, role, shop_name, phone, address, created_at 
-        FROM users WHERE user_id = ?
-    `).get(req.user.userId);
+router.get('/me', authenticateToken, async (req, res) => {
+    try {
+        const user = await db.prepare(`
+            SELECT user_id, email, name, role, shop_name, phone, address, created_at 
+            FROM users WHERE user_id = ?
+        `).get(req.user.userId);
 
-    if (!user) {
-        return res.status(404).json({ error: 'User not found.' });
+        if (!user) {
+            return res.status(404).json({ error: 'User not found.' });
+        }
+
+        let credit = null;
+        if (user.role === 'SHOP_OWNER') {
+            credit = await db.prepare('SELECT * FROM credit_accounts WHERE shop_id = ?').get(user.user_id);
+        }
+
+        res.json({ user, credit });
+    } catch (err) {
+        console.error('Error fetching profile:', err);
+        res.status(500).json({ error: 'Failed to retrieve user profile.' });
     }
-
-    let credit = null;
-    if (user.role === 'SHOP_OWNER') {
-        credit = db.prepare('SELECT * FROM credit_accounts WHERE shop_id = ?').get(user.user_id);
-    }
-
-    res.json({ user, credit });
 });
 
 module.exports = router;

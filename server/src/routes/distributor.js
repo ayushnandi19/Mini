@@ -5,9 +5,9 @@ const { authenticateToken, requireRole } = require('../middleware/auth');
 
 router.use(authenticateToken, requireRole('DISTRIBUTOR'));
 
-router.get('/inventory', (req, res) => {
+router.get('/inventory', async (req, res) => {
     try {
-        const medicines = db.prepare(`
+        const medicines = await db.prepare(`
             SELECT 
                 m.medicine_id,
                 m.name,
@@ -26,7 +26,7 @@ router.get('/inventory', (req, res) => {
             ORDER BY m.name ASC
         `).all();
 
-        const batches = db.prepare(`
+        const batches = await db.prepare(`
             SELECT 
                 b.batch_id,
                 b.medicine_id,
@@ -63,7 +63,7 @@ router.get('/inventory', (req, res) => {
     }
 });
 
-router.post('/medicines', (req, res) => {
+router.post('/medicines', async (req, res) => {
     try {
         const { name, generic_name, category, unit_price, reorder_level = 50, prescription_required = 0, description } = req.body;
 
@@ -76,7 +76,7 @@ router.post('/medicines', (req, res) => {
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `);
 
-        const result = insert.run(
+        const result = await insert.run(
             name,
             generic_name || null,
             category || 'General',
@@ -96,7 +96,7 @@ router.post('/medicines', (req, res) => {
     }
 });
 
-router.post('/batches', (req, res) => {
+router.post('/batches', async (req, res) => {
     try {
         const { medicine_id, batch_no, expiry_date, quantity } = req.body;
 
@@ -104,28 +104,26 @@ router.post('/batches', (req, res) => {
             return res.status(400).json({ error: 'All fields (medicine_id, batch_no, expiry_date, quantity > 0) are required.' });
         }
 
-        const med = db.prepare('SELECT medicine_id FROM medicines WHERE medicine_id = ?').get(medicine_id);
+        const med = await db.prepare('SELECT medicine_id FROM medicines WHERE medicine_id = ?').get(medicine_id);
         if (!med) {
             return res.status(404).json({ error: 'Medicine not found.' });
         }
 
-        const addBatchTx = db.transaction(() => {
-            const batchInsert = db.prepare(`
+        const newBatchId = await db.transaction(async () => {
+            const batchInsert = await db.prepare(`
                 INSERT INTO batches (medicine_id, batch_no, expiry_date, qty_on_hand, qty_reserved)
                 VALUES (?, ?, ?, ?, 0)
             `).run(medicine_id, batch_no, expiry_date, quantity);
 
             const batchId = batchInsert.lastInsertRowid;
 
-            db.prepare(`
+            await db.prepare(`
                 INSERT INTO stock_ledger (batch_id, order_id, performed_by, txn_type, qty_change, qty_after, notes)
                 VALUES (?, NULL, ?, 'RECEIVE', ?, ?, 'Batch added/received by Distributor')
             `).run(batchId, req.user.userId, quantity, quantity);
 
             return batchId;
         });
-
-        const newBatchId = addBatchTx();
 
         res.status(201).json({
             message: 'Batch added successfully and audit ledger updated.',
@@ -140,9 +138,9 @@ router.post('/batches', (req, res) => {
     }
 });
 
-router.get('/ledger', (req, res) => {
+router.get('/ledger', async (req, res) => {
     try {
-        const ledger = db.prepare(`
+        const ledger = await db.prepare(`
             SELECT 
                 sl.ledger_id,
                 sl.txn_type,
@@ -169,13 +167,13 @@ router.get('/ledger', (req, res) => {
     }
 });
 
-router.get('/stats', (req, res) => {
+router.get('/stats', async (req, res) => {
     try {
-        const totalMedicines = db.prepare('SELECT COUNT(*) as count FROM medicines').get().count;
-        const totalBatches = db.prepare('SELECT COUNT(*) as count FROM batches').get().count;
-        const pendingOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status IN ('PLACED', 'PACKED')").get().count;
-        const activeDeliveries = db.prepare("SELECT COUNT(*) as count FROM deliveries WHERE status IN ('ASSIGNED', 'IN_TRANSIT')").get().count;
-        const totalRevenue = db.prepare("SELECT COALESCE(SUM(total_amount), 0) as total FROM orders WHERE status != 'CANCELLED'").get().total;
+        const totalMedicines = (await db.prepare('SELECT COUNT(*) as count FROM medicines').get()).count;
+        const totalBatches = (await db.prepare('SELECT COUNT(*) as count FROM batches').get()).count;
+        const pendingOrders = (await db.prepare("SELECT COUNT(*) as count FROM orders WHERE status IN ('PLACED', 'PACKED')").get()).count;
+        const activeDeliveries = (await db.prepare("SELECT COUNT(*) as count FROM deliveries WHERE status IN ('ASSIGNED', 'IN_TRANSIT')").get()).count;
+        const totalRevenue = (await db.prepare("SELECT COALESCE(SUM(total_amount), 0) as total FROM orders WHERE status != 'CANCELLED'").get()).total;
 
         res.json({
             totalMedicines,
