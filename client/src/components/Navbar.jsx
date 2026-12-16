@@ -52,6 +52,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                             <button
                                 type="button"
                                 className={`nav-tab ${activeTab === 'home' ? 'active' : ''}`}
+                                aria-current={activeTab === 'home' ? 'page' : undefined}
                                 onClick={() => setActiveTab('home')}
                             >
                                 <Home size={15} /> Home
@@ -59,6 +60,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                             <button
                                 type="button"
                                 className={`nav-tab ${activeTab === 'catalog' ? 'active' : ''}`}
+                                aria-current={activeTab === 'catalog' ? 'page' : undefined}
                                 onClick={() => setActiveTab('catalog')}
                             >
                                 <Pill size={15} /> Catalog
@@ -66,6 +68,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                             <button
                                 type="button"
                                 className={`nav-tab ${activeTab === 'orders' ? 'active' : ''}`}
+                                aria-current={activeTab === 'orders' ? 'page' : undefined}
                                 onClick={() => setActiveTab('orders')}
                             >
                                 <Package size={15} /> Orders
