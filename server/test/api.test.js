@@ -232,6 +232,30 @@ async function runTests() {
         assert(routeRes.data.distanceKm && routeRes.data.distanceKm.includes('km'));
         console.log(`[PASS] Delivery route returned coordinates and distance (${routeRes.data.distanceKm}).`);
 
+        const upperLoginRes = await makeRequest('POST', '/api/auth/login', {
+            email: '  SHOP@CITYPHARMA.COM ',
+            password: 'password123'
+        });
+        assert.strictEqual(upperLoginRes.status, 200);
+
+        const expiredBatchRes = await makeRequest('POST', '/api/inventory/batches', {
+            medicine_id: createdMedId,
+            batch_no: 'OLD-EXP-01',
+            expiry_date: '2024-01-01',
+            quantity: 20
+        }, distToken);
+        assert.strictEqual(expiredBatchRes.status, 400);
+
+        const dupOrderRes = await makeRequest('POST', '/api/orders', {
+            items: [
+                { medicineId: testMed.medicine_id, quantity: 1 },
+                { medicineId: testMed.medicine_id, quantity: 2 }
+            ],
+            paymentMode: 'CASH'
+        }, shopToken);
+        assert.strictEqual(dupOrderRes.status, 400);
+        console.log('[PASS] Input validation checks passed (case-insensitive login, past expiry, duplicate items).');
+
         console.log('\n========================================');
         console.log('ALL BACKEND & ENGINE TESTS PASSED 100%!');
         console.log('========================================\n');
