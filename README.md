@@ -5,48 +5,46 @@
 
 ---
 
-## 👥 Team & Academic Engines
+## Team & Academic Engines
 | Student Name | SRN / USN | Roll No | Academic Engine | Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | **Pranit Halapanavar** | 01FE24BCS154 | 318 | **E2: Data Structures & Algorithms** | FIFO reservation queue, FEFO (First-Expired, First-Out) merge sort batch selection, HashMaps, OTP generation & expiry |
-| **K Susan** | 01FE24BCS309 | 308 | **E1: Web Technologies** | React UI, Express REST APIs, JWT authentication, RBAC, SMS & Route mapping |
+| **K Susan** | 01FE24BCS309 | 308 | **E1: Web Technologies** | React UI, Express REST APIs, JWT authentication, RBAC, SMS & delivery route mapping |
 | **Shubham Hanji** | 01FE24BCS055 | 307 | **E3: DBMS** | Relational 3NF schema, ACID transactions (`COMMIT`/`ROLLBACK`), constraints, Credit balance & Stock audit ledger |
 | **Ayush Nandi** | 01FE24BCS049 | 301 | **E4: Operating Systems** | Per-batch Mutex locking, critical sections, deadlock prevention, race condition avoidance on stock & credit |
 
 ---
 
-## 🚀 System Architecture
-- **Client (Frontend):** React (Vite) + Tailwind CSS + Lucide Icons + Leaflet Maps
+## System Architecture
+- **Client (Frontend):** React (Vite) + Custom CSS Design Tokens + Lucide Icons + OpenStreetMap / Route Map
 - **Server (Backend):** Node.js + Express.js + SQLite (`better-sqlite3`) + JWT Auth + Bcrypt
 - **Core Algorithms:**
   - `FEFO` Batch Allocation using stable $O(n \log n)$ Merge Sort
   - `FIFO` Order Queue using sequential queue synchronization
-  - $O(1)$ Hash lookup for active medicine & batch caches
+  - $O(1)$ Hash lookup for active medicine & OTP records
   - Time-expiring OTP generation and verification for secure deliveries
-  - Per-batch mutex locks avoiding double-selling / concurrency race conditions
+  - Per-batch mutex locks avoiding double-selling and race conditions
 
 ---
 
-## 📦 Getting Started
+## Getting Started
 
-### 1. Backend Server
 ```bash
-cd server
-npm install
-npm run seed     # Populates database with sample medicines, batches & users
-npm run dev      # Starts server on http://localhost:5000
+npm run seed          # Populates SQLite DB with Marg ERP medicines, batches & users
+npm start             # Starts Express backend (:5000) and Vite frontend (:5173) concurrently
+npm test              # Runs API & lifecycle integration suite
+npm run test:engines  # Runs unit tests for FIFO queue, OTP manager, mutex & geo helpers
+npm run test:gate3    # Runs 24 mandatory Gate 3 tests across all 4 engines
+npm run build         # Builds production client bundle
 ```
 
-### 2. Frontend Client
-```bash
-cd client
-npm install
-npm run dev      # Starts frontend on http://localhost:5173
-```
+### Deployment Environment Variables
+- **Frontend (`client/.env`):** `VITE_API_URL` (backend base URL when deployed separately on Vercel/Render)
+- **Backend (`server/.env`):** `PORT`, `JWT_SECRET`, optional `WAREHOUSE_LAT` / `WAREHOUSE_LNG` (defaults resolved automatically from warehouse address)
 
 ---
 
-## 🔑 Demo Accounts (Pre-seeded)
+## Demo Accounts (Pre-seeded)
 | Role | Email | Password |
 | :--- | :--- | :--- |
 | **Shop Owner** | `shop@citypharma.com` | `password123` |
