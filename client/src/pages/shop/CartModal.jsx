@@ -148,7 +148,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink-primary)' }}>{item.name}</div>
                                         <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                                            <span className="mono">₹{Number(item.unit_price).toFixed(2)} / unit</span>
+                                            <span className="mono">{formatCurrency(item.unit_price)} / unit</span>
                                             {item.prescription_required === 1 && (
                                                 <span className="badge badge-warning" style={{ fontSize: '0.65rem', padding: '0.1rem 0.4rem' }}>Schedule H Rx</span>
                                             )}
@@ -167,7 +167,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                                         </div>
 
                                         <div className="mono" style={{ width: '78px', textAlign: 'right', fontWeight: 700, fontSize: '0.88rem' }}>
-                                            ₹{(item.unit_price * item.quantity).toFixed(2)}
+                                            {formatCurrency(item.unit_price * item.quantity)}
                                         </div>
 
                                         <button
