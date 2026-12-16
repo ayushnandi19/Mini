@@ -48,12 +48,7 @@ export default function App() {
                 const res = await api.getMe();
                 setCreditInfo(res.credit);
             } catch (e) {
-                const msg = e?.message || '';
-                if (msg.includes('token') || msg.includes('401') || msg.includes('403')) {
-                    clearStoredSession();
-                    setUser(null);
-                    setCreditInfo(null);
-                }
+                console.error(e);
             }
         }
     }, [user]);
@@ -73,22 +68,14 @@ export default function App() {
     }, []);
 
     useEffect(() => {
-        if (user) {
-            const path = window.location.pathname;
-            if (user.role === 'SHOP_OWNER') {
-                if (!['home', 'catalog', 'orders'].includes(activeTab)) setActiveTab('home');
-            } else if (user.role === 'DISTRIBUTOR') {
-                if (path.includes('/distributor/orders')) setActiveTab('distributor-orders');
-                else if (path.includes('/distributor/ledger')) setActiveTab('distributor-ledger');
-                else setActiveTab('distributor-inventory');
-            } else if (user.role === 'DOCTOR') {
-                setActiveTab('doctor');
-            } else if (user.role === 'DELIVERY_AGENT') {
-                setActiveTab('delivery');
-            }
-
-            loadCredit();
-        }
+        if (!user || user.role !== 'SHOP_OWNER') return;
+        let active = true;
+        api.getMe()
+            .then(res => {
+                if (active) setCreditInfo(res.credit);
+            })
+            .catch(e => console.error(e));
+        return () => { active = false; };
     }, [user]);
 
     useEffect(() => {
@@ -144,6 +131,10 @@ export default function App() {
     const handleLoginSuccess = (loggedInUser) => {
         setSessionMessage('');
         setUser(loggedInUser);
+        if (loggedInUser.role === 'DISTRIBUTOR') setActiveTab('distributor-inventory');
+        else if (loggedInUser.role === 'DOCTOR') setActiveTab('doctor');
+        else if (loggedInUser.role === 'DELIVERY_AGENT') setActiveTab('delivery');
+        else setActiveTab('home');
         notify(`Signed in as ${loggedInUser.name}`, 'success');
     };
 
@@ -208,6 +199,7 @@ export default function App() {
 
                 {activeTab === 'catalog' && (
                     <ShopCatalog
+                        key={catalogFilter.nonce}
                         cart={cart}
                         setCart={setCart}
                         openCart={() => setIsCartOpen(true)}
