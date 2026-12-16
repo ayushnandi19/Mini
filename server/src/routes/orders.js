@@ -16,10 +16,16 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
             return res.status(400).json({ error: 'Order must contain at least one medicine item.' });
         }
 
+        const seenMedIds = new Set();
         for (const it of items) {
-            if (!it.medicineId || !it.quantity || it.quantity <= 0) {
-                return res.status(400).json({ error: 'Each item must have a valid medicineId and quantity > 0.' });
+            const qty = Number(it.quantity);
+            if (!it.medicineId || !Number.isInteger(qty) || qty <= 0) {
+                return res.status(400).json({ error: 'Each item must have a valid medicineId and positive integer quantity.' });
             }
+            if (seenMedIds.has(Number(it.medicineId))) {
+                return res.status(400).json({ error: 'Duplicate medicine entries are not allowed; combine quantities per line item.' });
+            }
+            seenMedIds.add(Number(it.medicineId));
         }
 
         const orderResult = await globalOrderQueue.enqueue(async (queueSeq) => {
