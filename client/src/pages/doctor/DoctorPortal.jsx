@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Stethoscope, CheckCircle, XCircle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { api } from '../../services/api';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function DoctorPortal({ notify }) {
     const [prescriptions, setPrescriptions] = useState([]);
@@ -54,6 +55,8 @@ export default function DoctorPortal({ notify }) {
             : prescriptions;
 
     const pendingCount = prescriptions.filter(p => p.prescription_status === 'PENDING').length;
+    const verifiedCount = prescriptions.filter(p => p.prescription_status === 'VERIFIED').length;
+    const rejectedCount = prescriptions.filter(p => p.prescription_status === 'REJECTED').length;
 
     return (
         <div className="container">
@@ -99,6 +102,27 @@ export default function DoctorPortal({ notify }) {
                 <div className="alert alert-success" style={{ marginBottom: '1.25rem' }}>
                     <CheckCircle size={16} />
                     <span>{actionMsg}</span>
+                </div>
+            )}
+
+            {!loading && prescriptions.length > 0 && (
+                <div className="grid-4" style={{ marginBottom: '1.25rem' }}>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--warning)' }}>
+                        <div className="kpi-label"><span>Pending Clearance</span></div>
+                        <div className="kpi-value">{pendingCount}</div>
+                    </div>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--success)' }}>
+                        <div className="kpi-label"><span>Clinically Approved</span></div>
+                        <div className="kpi-value">{verifiedCount}</div>
+                    </div>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--danger)' }}>
+                        <div className="kpi-label"><span>Rejected</span></div>
+                        <div className="kpi-value">{rejectedCount}</div>
+                    </div>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--accent)' }}>
+                        <div className="kpi-label"><span>Total Submissions</span></div>
+                        <div className="kpi-value">{prescriptions.length}</div>
+                    </div>
                 </div>
             )}
 
@@ -154,7 +178,7 @@ export default function DoctorPortal({ notify }) {
 
                                 <div style={{ textAlign: 'right' }}>
                                     <div className="mono" style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                                        ₹{Number(p.total_amount).toFixed(2)}
+                                        {formatCurrency(p.total_amount)}
                                     </div>
                                     <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>
                                         {new Date(p.order_date).toLocaleString()}
