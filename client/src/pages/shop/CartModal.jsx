@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, ShieldAlert, X, Lock } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -8,13 +8,12 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-        if (isOpen) {
-            setError('');
-        }
-    }, [isOpen]);
-
     if (!isOpen) return null;
+
+    const handleCloseModal = () => {
+        setError('');
+        onClose();
+    };
 
     const subtotal = cart.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
     const hasRx = cart.some(item => item.prescription_required === 1);
@@ -76,7 +75,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
+        <div className="modal-overlay" onClick={handleCloseModal}>
             <div className="modal-content" role="dialog" aria-modal="true" aria-label="Requisition and Checkout" onClick={e => e.stopPropagation()} style={{ maxWidth: '580px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
@@ -99,7 +98,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                             </div>
                         </div>
                     </div>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close cart">
+                    <button type="button" className="btn btn-outline btn-sm" onClick={handleCloseModal} aria-label="Close cart">
                         <X size={15} />
                     </button>
                 </div>
