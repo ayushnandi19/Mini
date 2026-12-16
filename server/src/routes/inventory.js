@@ -135,11 +135,17 @@ router.put('/batches/:id', async (req, res) => {
 router.post('/batches', async (req, res) => {
     try {
         const { medicine_id, batch_no, expiry_date, quantity } = req.body;
+        const cleanBatchNo = typeof batch_no === 'string' ? batch_no.trim() : '';
 
-        if (!medicine_id || !batch_no || !expiry_date || !quantity || Number(quantity) <= 0) {
-            return res.status(400).json({ 
-                error: 'medicine_id, batch_no, expiry_date, and positive quantity are required.' 
+        if (!medicine_id || !cleanBatchNo || !expiry_date || !quantity || Number(quantity) <= 0) {
+            return res.status(400).json({
+                error: 'medicine_id, batch_no, expiry_date, and positive quantity are required.'
             });
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+        if (String(expiry_date) < today) {
+            return res.status(400).json({ error: 'Expiry date cannot be in the past for newly received stock.' });
         }
 
         const med = db.prepare('SELECT medicine_id, name FROM medicines WHERE medicine_id = ?').get(medicine_id);
