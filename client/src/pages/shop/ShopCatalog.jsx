@@ -191,7 +191,7 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, initi
                             style={{ paddingLeft: '2.45rem' }}
                             placeholder="Search medicine, salt, or formulation..."
                             value={search}
-                            onChange={e => setSearch(e.target.value)}
+                            onChange={e => { setSearch(e.target.value); setPage(1); }}
                             aria-label="Search medicines"
                         />
                     </div>
@@ -221,7 +221,7 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, initi
                                 role="tab"
                                 aria-selected={isActive}
                                 className={`filter-pill ${isActive ? 'active' : ''}`}
-                                onClick={() => setCategory(c === 'All' ? '' : c)}
+                                onClick={() => { setCategory(c === 'All' ? '' : c); setPage(1); }}
                             >
                                 {c}
                             </button>
