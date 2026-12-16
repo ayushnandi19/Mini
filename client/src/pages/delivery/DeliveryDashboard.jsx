@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Truck, MapPin, KeyRound, CheckCircle, Navigation, ShieldCheck, RefreshCw, X } from 'lucide-react';
 import { api } from '../../services/api';
+import DeliveryRouteMap from '../../components/DeliveryRouteMap';
 
 export default function DeliveryDashboard({ notify }) {
     const [deliveries, setDeliveries] = useState([]);
@@ -257,7 +258,15 @@ export default function DeliveryDashboard({ notify }) {
                         </div>
 
                         <div className="card" style={{ background: 'var(--surface-canvas)', marginBottom: '1rem' }}>
-                            <div style={{ fontSize: '0.84rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.45rem', fontSize: '0.84rem' }}>
+                                <span style={{ color: 'var(--ink-muted)' }}>Route Distance</span>
+                                <strong className="mono">{activeRoute.distanceKm || 'N/A'}</strong>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.55rem', fontSize: '0.84rem' }}>
+                                <span style={{ color: 'var(--ink-muted)' }}>Estimated Transit</span>
+                                <strong className="mono">{activeRoute.estimatedTimeMin || 'N/A'}</strong>
+                            </div>
+                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.55rem', fontSize: '0.84rem' }}>
                                 <div><strong>Origin:</strong> {activeRoute.origin.label}</div>
                                 <div style={{ marginTop: '0.35rem' }}><strong>Destination:</strong> {activeRoute.destination.label}</div>
                                 {activeRoute.address && (
@@ -268,27 +277,12 @@ export default function DeliveryDashboard({ notify }) {
                             </div>
                         </div>
 
-                        <div style={{
-                            height: '165px',
-                            background: 'var(--accent-soft)',
-                            borderRadius: 'var(--radius-sm)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexDirection: 'column',
-                            gap: '0.45rem',
-                            border: '1px dashed var(--accent-border)'
-                        }}>
-                            <MapPin size={30} color="var(--accent)" />
-                            <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                                {activeRoute.destination.label}
-                            </div>
-                            <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                                {activeRoute.destination.lat != null && activeRoute.destination.lng != null
-                                    ? `Verified GPS: ${activeRoute.destination.lat}, ${activeRoute.destination.lng}`
-                                    : 'GPS coordinates will be captured upon doorstep OTP verification'}
-                            </div>
-                        </div>
+                        <DeliveryRouteMap
+                            origin={activeRoute.origin}
+                            destination={activeRoute.destination}
+                            address={activeRoute.address}
+                            hasVerifiedProofGps={activeRoute.hasVerifiedProofGps}
+                        />
                     </div>
                 </div>
             )}
