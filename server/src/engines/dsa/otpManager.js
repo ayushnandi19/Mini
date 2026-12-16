@@ -25,6 +25,15 @@ class OTPManager {
     }
 
     verifyOTP(orderId, candidateOtp) {
+        if (candidateOtp === null || candidateOtp === undefined) {
+            return { valid: false, reason: 'OTP is required.' };
+        }
+
+        const trimmedOtp = String(candidateOtp).trim();
+        if (!trimmedOtp) {
+            return { valid: false, reason: 'OTP is required.' };
+        }
+
         const record = this.otpStore.get(Number(orderId));
 
         if (!record) {
@@ -42,7 +51,7 @@ class OTPManager {
             return { valid: false, reason: 'Too many incorrect attempts. OTP invalidated.' };
         }
 
-        const candidateHash = crypto.createHash('sha256').update(candidateOtp.trim()).digest('hex');
+        const candidateHash = crypto.createHash('sha256').update(trimmedOtp).digest('hex');
 
         if (candidateHash === record.hash) {
             this.otpStore.delete(Number(orderId));

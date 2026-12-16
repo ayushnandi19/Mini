@@ -47,6 +47,12 @@ router.post('/:orderId/start', authenticateToken, requireRole('DELIVERY_AGENT', 
         if (!delivery) {
             return res.status(404).json({ error: 'Delivery record not found.' });
         }
+        if (delivery.status === 'DELIVERED') {
+            return res.status(400).json({ error: 'Order has already been delivered.' });
+        }
+        if (delivery.status === 'IN_TRANSIT') {
+            return res.status(400).json({ error: 'Delivery is already out for delivery.' });
+        }
 
         db.prepare("UPDATE deliveries SET status = 'IN_TRANSIT' WHERE order_id = ?").run(orderId);
         db.prepare("UPDATE orders SET status = 'OUT_FOR_DELIVERY' WHERE order_id = ?").run(orderId);
@@ -82,6 +88,9 @@ router.post('/:orderId/otp', authenticateToken, requireRole('DELIVERY_AGENT', 'D
 
         if (!delivery) {
             return res.status(404).json({ error: 'Delivery record not found for this order.' });
+        }
+        if (delivery.status === 'DELIVERED') {
+            return res.status(400).json({ error: 'Order has already been delivered.' });
         }
 
         const { otp, expiresAt } = globalOTPManager.generateOTP(orderId);
@@ -120,13 +129,19 @@ router.post('/:orderId/verify', authenticateToken, requireRole('DELIVERY_AGENT',
         const orderId = req.params.orderId;
         const { otp, latitude, longitude, receiverName } = req.body;
 
-        if (!otp) {
+        if (!otp || !String(otp).trim()) {
             return res.status(400).json({ error: 'OTP is required for doorstep verification.' });
         }
 
         const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(orderId);
         if (!delivery) {
             return res.status(404).json({ error: 'Delivery record not found.' });
+        }
+        if (delivery.status === 'DELIVERED') {
+            return res.status(400).json({ error: 'Order has already been delivered.' });
+        }
+        if (delivery.status === 'IN_TRANSIT') {
+            return res.status(400).json({ error: 'Delivery is already out for delivery.' });
         }
 
         const parsedLat = latitude !== undefined && latitude !== null && latitude !== '' ? Number(latitude) : null;

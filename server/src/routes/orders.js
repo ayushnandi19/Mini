@@ -12,6 +12,10 @@ router.post('/', authenticateToken, requireRole('SHOP_OWNER'), async (req, res) 
         const { items, paymentMode = 'CASH', prescriptionUrl = null, deliveryNotes = '' } = req.body;
         const userId = req.user.userId;
 
+        if (!['CASH', 'CREDIT'].includes(paymentMode)) {
+            return res.status(400).json({ error: "Invalid paymentMode. Must be 'CASH' or 'CREDIT'." });
+        }
+
         if (!items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ error: 'Order must contain at least one medicine item.' });
         }
