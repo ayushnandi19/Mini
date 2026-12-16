@@ -21,7 +21,16 @@ export default function DoctorPortal({ notify }) {
     };
 
     useEffect(() => {
-        loadPrescriptions();
+        let active = true;
+        api.getPrescriptions()
+            .then(data => {
+                if (active) setPrescriptions(data);
+            })
+            .catch(err => console.error('Failed to load prescriptions:', err))
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => { active = false; };
     }, []);
 
     const handleVerify = async (prescriptionId, status) => {
