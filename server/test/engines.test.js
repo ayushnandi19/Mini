@@ -17,9 +17,22 @@ async function runUnitTests() {
     const otpMgr = new OTPManager(5);
     const { otp } = otpMgr.generateOTP(501);
     assert.strictEqual(otp.length, 6);
+    assert.strictEqual(otpMgr.verifyOTP(501, null).valid, false);
+    assert.strictEqual(otpMgr.verifyOTP(501, '   ').valid, false);
     assert.strictEqual(otpMgr.verifyOTP(501, '000000').valid, false);
     assert.strictEqual(otpMgr.verifyOTP(501, otp).valid, true);
     assert.strictEqual(otpMgr.verifyOTP(501, otp).valid, false);
+
+    const { otp: numOtp } = otpMgr.generateOTP(502);
+    assert.strictEqual(otpMgr.verifyOTP(502, Number(numOtp)).valid, true);
+
+    otpMgr.generateOTP(503);
+    assert.strictEqual(otpMgr.verifyOTP(503, '111111').valid, false);
+    assert.strictEqual(otpMgr.verifyOTP(503, '222222').valid, false);
+    assert.strictEqual(otpMgr.verifyOTP(503, '333333').valid, false);
+    const lockedOut = otpMgr.verifyOTP(503, '444444');
+    assert.strictEqual(lockedOut.valid, false);
+    assert(lockedOut.reason.includes('Too many incorrect attempts'));
 
     const mutex = new BatchMutexLockManager();
     let counter = 0;

@@ -115,7 +115,7 @@ async function runTests() {
         const addBatchRes = await makeRequest('POST', '/api/inventory/batches', {
             medicine_id: createdMedId,
             batch_no: 'IBU-2027-T1',
-            expiry_date: '2027-08-30',
+            expiry_date: futureDate(240),
             quantity: 150
         }, distToken);
         assert.strictEqual(addBatchRes.status, 201);
@@ -254,7 +254,24 @@ async function runTests() {
             paymentMode: 'CASH'
         }, shopToken);
         assert.strictEqual(dupOrderRes.status, 400);
-        console.log('[PASS] Input validation checks passed (case-insensitive login, past expiry, duplicate items).');
+
+        const badPaymentRes = await makeRequest('POST', '/api/orders', {
+            items: [{ medicineId: testMed.medicine_id, quantity: 1 }],
+            paymentMode: 'CRYPTO'
+        }, shopToken);
+        assert.strictEqual(badPaymentRes.status, 400);
+
+        const restartDeliveredRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/start`, null, delToken);
+        assert.strictEqual(restartDeliveredRes.status, 400);
+
+        const regenOtpDeliveredRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/otp`, null, delToken);
+        assert.strictEqual(regenOtpDeliveredRes.status, 400);
+
+        const reVerifyDeliveredRes = await makeRequest('POST', `/api/deliveries/${newOrderId}/verify`, {
+            otp: 123456
+        }, delToken);
+        assert.strictEqual(reVerifyDeliveredRes.status, 400);
+        console.log('[PASS] Input validation & delivery state checks passed (case-insensitive login, past expiry, duplicate items, paymentMode, delivered guards).');
 
         console.log('\n========================================');
         console.log('ALL BACKEND & ENGINE TESTS PASSED 100%!');
