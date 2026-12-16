@@ -27,14 +27,6 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, initi
     const [selectedMedBatches, setSelectedMedBatches] = useState(null);
 
     useEffect(() => {
-        if (initialFilter && initialFilter.nonce > 0) {
-            setSearch(initialFilter.search || '');
-            setCategory(initialFilter.category || '');
-            setPage(1);
-        }
-    }, [initialFilter]);
-
-    useEffect(() => {
         let active = true;
         api.getMedicines('', '')
             .then(allMeds => {
@@ -54,43 +46,36 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, initi
         return () => { active = false; };
     }, []);
 
-    const loadMedicines = async (retry = true) => {
-        try {
-            setLoading(true);
-            const data = await api.getMedicines(search, category);
-            setMedicines(data);
-
-            if (!search && !category && data.length > 0) {
-                const counts = new Map();
-                for (const m of data) {
-                    if (m.category) {
-                        counts.set(m.category, (counts.get(m.category) || 0) + 1);
-                    }
-                }
-                const sortedCats = Array.from(counts.entries())
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([cat]) => cat);
-                setKnownCategories(['All', ...sortedCats]);
-            }
-        } catch (err) {
-            if (retry) {
-                setTimeout(() => loadMedicines(false), 350);
-                return;
-            }
-            console.error('Failed to load medicines:', err);
-            notify?.('Could not load medicine formulary.', 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
+        let active = true;
+        let retryTimer;
         const timeout = setTimeout(() => {
-            setPage(1);
-            loadMedicines();
+            async function fetchCatalog(retry = true) {
+                try {
+                    const data = await api.getMedicines(search, category);
+                    if (!active) return;
+                    setMedicines(data);
+                    setLoading(false);
+                } catch (err) {
+                    if (retry && active) {
+                        retryTimer = setTimeout(() => fetchCatalog(false), 350);
+                        return;
+                    }
+                    if (!active) return;
+                    console.error('Failed to load medicines:', err);
+                    notify?.('Could not load medicine formulary.', 'error');
+                    setLoading(false);
+                }
+            }
+            fetchCatalog(true);
         }, 220);
-        return () => clearTimeout(timeout);
-    }, [search, category]);
+
+        return () => {
+            active = false;
+            clearTimeout(timeout);
+            if (retryTimer) clearTimeout(retryTimer);
+        };
+    }, [search, category, notify]);
 
     const filteredMedicines = useMemo(() => {
         if (!inStockOnly) return medicines;
