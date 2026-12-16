@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Trash2, Plus, Minus, CreditCard, Banknote, ShieldAlert, X, Lock } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -7,6 +7,12 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
     const [deliveryNotes, setDeliveryNotes] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (isOpen) {
+            setError('');
+        }
+    }, [isOpen]);
 
     if (!isOpen) return null;
 

@@ -565,8 +565,14 @@ export default function DistributorDashboard({ initialSubTab = 'inventory', noti
                                                             type="button"
                                                             className="btn btn-sm btn-primary"
                                                             onClick={() => handleOrderStatus(o.order_id, 'PACK')}
-                                                            disabled={o.prescription_status === 'PENDING'}
-                                                            title={o.prescription_status === 'PENDING' ? 'Awaiting physician clearance' : 'Pack order'}
+                                                            disabled={['PENDING', 'REJECTED'].includes(o.prescription_status)}
+                                                            title={
+                                                                o.prescription_status === 'PENDING'
+                                                                    ? 'Awaiting physician clearance'
+                                                                    : o.prescription_status === 'REJECTED'
+                                                                        ? 'Blocked: Prescription rejected by doctor'
+                                                                        : 'Pack order'
+                                                            }
                                                         >
                                                             Pack Order
                                                         </button>

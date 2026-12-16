@@ -13,6 +13,7 @@ import { getStoredUser, clearStoredSession, api } from './services/api';
 
 export default function App() {
     const [user, setUser] = useState(getStoredUser());
+    const [sessionMessage, setSessionMessage] = useState('');
     const [activeTab, setActiveTab] = useState(() => {
         const path = window.location.pathname;
         if (path.includes('/distributor/orders')) return 'distributor-orders';
@@ -58,6 +59,20 @@ export default function App() {
     }, [user]);
 
     useEffect(() => {
+        const onAuthExpired = (e) => {
+            clearStoredSession();
+            setUser(null);
+            setCart([]);
+            setIsCartOpen(false);
+            setCreditInfo(null);
+            setSessionMessage(e.detail || 'Session expired. Please log in again.');
+            window.history.pushState(null, '', '/');
+        };
+        window.addEventListener('pharma:auth-expired', onAuthExpired);
+        return () => window.removeEventListener('pharma:auth-expired', onAuthExpired);
+    }, []);
+
+    useEffect(() => {
         if (user) {
             const path = window.location.pathname;
             if (user.role === 'SHOP_OWNER') {
@@ -75,6 +90,20 @@ export default function App() {
             loadCredit();
         }
     }, [user]);
+
+    useEffect(() => {
+        const onAuthExpired = (e) => {
+            clearStoredSession();
+            setUser(null);
+            setCart([]);
+            setIsCartOpen(false);
+            setCreditInfo(null);
+            setSessionMessage(e.detail || 'Session expired. Please log in again.');
+            window.history.pushState(null, '', '/');
+        };
+        window.addEventListener('pharma:auth-expired', onAuthExpired);
+        return () => window.removeEventListener('pharma:auth-expired', onAuthExpired);
+    }, []);
 
     useEffect(() => {
         const handlePopState = () => {
@@ -113,6 +142,7 @@ export default function App() {
     };
 
     const handleLoginSuccess = (loggedInUser) => {
+        setSessionMessage('');
         setUser(loggedInUser);
         notify(`Signed in as ${loggedInUser.name}`, 'success');
     };
@@ -121,7 +151,9 @@ export default function App() {
         clearStoredSession();
         setUser(null);
         setCart([]);
+        setIsCartOpen(false);
         setCreditInfo(null);
+        setSessionMessage('');
         window.history.pushState(null, '', '/');
     };
 
@@ -137,13 +169,14 @@ export default function App() {
             name: it.name,
             unit_price: it.unitPrice,
             quantity: it.quantity,
-            available_stock: 999
+            available_stock: it.availableStock ?? 999,
+            prescription_required: it.prescriptionRequired ?? 0
         })));
         setIsCartOpen(true);
     };
 
     if (!user) {
-        return <Login onLoginSuccess={handleLoginSuccess} />;
+        return <Login onLoginSuccess={handleLoginSuccess} sessionMessage={sessionMessage} />;
     }
 
     const cartCount = cart.reduce((sum, it) => sum + it.quantity, 0);

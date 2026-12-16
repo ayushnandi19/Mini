@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pill, ShieldCheck, Truck, Stethoscope, Store, ArrowRight, Layers, Lock, Database, CheckCircle2 } from 'lucide-react';
 import { api, setStoredSession } from '../../services/api';
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, sessionMessage = '' }) {
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -146,9 +146,9 @@ export default function Login({ onLoginSuccess }) {
                             </p>
                         </div>
 
-                        {error && (
+                        {(error || sessionMessage) && (
                             <div className="alert alert-danger" style={{ marginBottom: '1rem' }}>
-                                {error}
+                                {error || sessionMessage}
                             </div>
                         )}
 

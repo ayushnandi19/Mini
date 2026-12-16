@@ -53,10 +53,11 @@ async function runGate3TestSuite() {
         console.log('--- GROUP 1: ENGINE E2 (DSA - Pranit Halapanavar) ---');
 
         {
+            const futureDate = (days) => new Date(Date.now() + days * 86400000).toISOString().split('T')[0];
             const batches = [
-                { batch_id: 1, batch_no: 'B-27', expiry_date: '2027-05-20', qty_on_hand: 50, qty_reserved: 0 },
-                { batch_id: 2, batch_no: 'B-26', expiry_date: '2026-12-15', qty_on_hand: 40, qty_reserved: 0 },
-                { batch_id: 3, batch_no: 'B-28', expiry_date: '2028-01-10', qty_on_hand: 60, qty_reserved: 0 }
+                { batch_id: 1, batch_no: 'B-27', expiry_date: futureDate(180), qty_on_hand: 50, qty_reserved: 0 },
+                { batch_id: 2, batch_no: 'B-26', expiry_date: futureDate(30), qty_on_hand: 40, qty_reserved: 0 },
+                { batch_id: 3, batch_no: 'B-28', expiry_date: futureDate(365), qty_on_hand: 60, qty_reserved: 0 }
             ];
             const alloc = allocateBatchesFEFO(batches, 120);
             const isOrderCorrect = alloc.allocations[0].batch_no === 'B-26' && alloc.allocations[1].batch_no === 'B-27';
