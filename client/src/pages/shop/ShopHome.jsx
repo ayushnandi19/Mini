@@ -16,6 +16,7 @@ import {
     Activity
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { formatCurrency, formatShortDate } from '../../utils/formatters';
 
 const CATEGORY_ICONS = {
     'Tablets': Pill,
@@ -316,12 +317,12 @@ export default function ShopHome({
                                             </span>
                                         </div>
                                         <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
-                                            {new Date(o.order_date).toLocaleDateString()} &bull; {o.total_items} {o.total_items === 1 ? 'item' : 'items'}
+                                            {formatShortDate(o.order_date)} &bull; {o.total_items} {o.total_items === 1 ? 'item' : 'items'}
                                         </div>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
                                         <div className="mono" style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                                            ₹{Number(o.total_amount).toFixed(2)}
+                                            {formatCurrency(o.total_amount)}
                                         </div>
                                         <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>{o.payment_mode}</div>
                                     </div>
@@ -405,7 +406,7 @@ export default function ShopHome({
 
                                 <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
                                     <div>
-                                        <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 700 }}>₹{Number(med.unit_price).toFixed(2)}</div>
+                                        <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 700 }}>{formatCurrency(med.unit_price)}</div>
                                         <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--success)' }}>{med.available_stock} units avail.</div>
                                     </div>
                                     <button type="button" className="btn btn-outline btn-sm" onClick={() => addToCart(med)}>
