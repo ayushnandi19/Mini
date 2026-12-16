@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Package, RotateCcw, MessageSquare, ChevronDown, ChevronUp, Layers, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -9,28 +9,7 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
     const [orderDetails, setOrderDetails] = useState({});
     const [reordering, setReordering] = useState(false);
 
-    const loadOrders = async () => {
-        try {
-            setLoading(true);
-            const data = await api.getOrders();
-            setOrders(data);
-            if (data.length > 0 && !selectedOrderId) {
-                viewOrderDetails(data[0].order_id);
-            }
-        } catch (err) {
-            console.error('Failed to load orders:', err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadOrders();
-        const interval = setInterval(loadOrders, 10000);
-        return () => clearInterval(interval);
-    }, []);
-
-    const viewOrderDetails = async (orderId) => {
+    const viewOrderDetails = useCallback(async (orderId) => {
         if (selectedOrderId === orderId && orderDetails[orderId]) {
             setSelectedOrderId(null);
             return;
@@ -43,7 +22,46 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
         } catch (err) {
             console.error('Failed to load details for order:', orderId, err);
         }
-    };
+    }, [selectedOrderId, orderDetails]);
+
+    const loadOrders = useCallback(async () => {
+        try {
+            const data = await api.getOrders();
+            setOrders(data);
+        } catch (err) {
+            console.error('Failed to load orders:', err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+        async function initOrders() {
+            try {
+                const data = await api.getOrders();
+                if (!active) return;
+                setOrders(data);
+                if (data.length > 0) {
+                    setSelectedOrderId(data[0].order_id);
+                    const detail = await api.getOrderById(data[0].order_id);
+                    if (active) {
+                        setOrderDetails(prev => ({ ...prev, [data[0].order_id]: detail }));
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load orders:', err);
+            } finally {
+                if (active) setLoading(false);
+            }
+        }
+        initOrders();
+        const interval = setInterval(loadOrders, 10000);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
+    }, [loadOrders]);
 
     const handleReorder = async (orderId) => {
         setReordering(true);
