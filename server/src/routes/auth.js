@@ -8,9 +8,15 @@ const { JWT_SECRET, authenticateToken } = require('../middleware/auth');
 router.post('/register', (req, res) => {
     try {
         const { email, password, name, role = 'SHOP_OWNER', shopName, phone, address } = req.body;
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        const cleanName = typeof name === 'string' ? name.trim() : '';
 
-        if (!email || !password || !name) {
+        if (!normalizedEmail || !password || !cleanName) {
             return res.status(400).json({ error: 'Email, password, and name are required.' });
+        }
+
+        if (String(password).length < 6) {
+            return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
         }
 
         const validRoles = ['SHOP_OWNER', 'DISTRIBUTOR', 'DOCTOR', 'DELIVERY_AGENT'];
@@ -18,7 +24,7 @@ router.post('/register', (req, res) => {
             return res.status(400).json({ error: `Invalid role. Must be one of: ${validRoles.join(', ')}` });
         }
 
-        const existing = db.prepare('SELECT user_id FROM users WHERE email = ?').get(email);
+        const existing = db.prepare('SELECT user_id FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
         if (existing) {
             return res.status(409).json({ error: 'An account with this email already exists.' });
         }
@@ -26,12 +32,16 @@ router.post('/register', (req, res) => {
         const salt = bcrypt.genSaltSync(10);
         const passwordHash = bcrypt.hashSync(password, salt);
 
+        const cleanShop = typeof shopName === 'string' && shopName.trim() ? shopName.trim() : null;
+        const cleanPhone = typeof phone === 'string' && phone.trim() ? phone.trim() : null;
+        const cleanAddress = typeof address === 'string' && address.trim() ? address.trim() : null;
+
         const insertUser = db.prepare(`
             INSERT INTO users (email, password_hash, name, role, shop_name, phone, address)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `);
 
-        const result = insertUser.run(email, passwordHash, name, role, shopName || null, phone || null, address || null);
+        const result = insertUser.run(normalizedEmail, passwordHash, cleanName, role, cleanShop, cleanPhone, cleanAddress);
         const userId = result.lastInsertRowid;
 
         if (role === 'SHOP_OWNER') {
@@ -42,7 +52,7 @@ router.post('/register', (req, res) => {
         }
 
         const token = jwt.sign(
-            { userId, email, name, role, shopName: shopName || null },
+            { userId, email: normalizedEmail, name: cleanName, role, shopName: cleanShop },
             JWT_SECRET,
             { expiresIn: '24h' }
         );
@@ -50,7 +60,7 @@ router.post('/register', (req, res) => {
         res.status(201).json({
             message: 'User registered successfully',
             token,
-            user: { userId, email, name, role, shopName }
+            user: { userId, email: normalizedEmail, name: cleanName, role, shopName: cleanShop }
         });
     } catch (err) {
         console.error('Registration error:', err);
@@ -61,12 +71,13 @@ router.post('/register', (req, res) => {
 router.post('/login', (req, res) => {
     try {
         const { email, password } = req.body;
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-        if (!email || !password) {
+        if (!normalizedEmail || !password) {
             return res.status(400).json({ error: 'Email and password are required.' });
         }
 
-        const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+        const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
         if (!user) {
             return res.status(401).json({ error: 'Invalid email or password.' });
         }
