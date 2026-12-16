@@ -226,6 +226,12 @@ async function runTests() {
         assert.strictEqual(packRejectedRes.status, 400, 'Packing a rejected/cancelled Rx order must fail');
         console.log('[PASS] Rejected prescription cancelled order, released stock, and blocked packing.');
 
+        const routeRes = await makeRequest('GET', `/api/deliveries/${newOrderId}/route`, null, delToken);
+        assert.strictEqual(routeRes.status, 200);
+        assert(typeof routeRes.data.origin.lat === 'number' && typeof routeRes.data.destination.lat === 'number');
+        assert(routeRes.data.distanceKm && routeRes.data.distanceKm.includes('km'));
+        console.log(`[PASS] Delivery route returned coordinates and distance (${routeRes.data.distanceKm}).`);
+
         console.log('\n========================================');
         console.log('ALL BACKEND & ENGINE TESTS PASSED 100%!');
         console.log('========================================\n');
