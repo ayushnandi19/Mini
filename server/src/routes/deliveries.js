@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../db/db');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 const { globalOTPManager } = require('../engines/dsa/otpManager');
+const { resolveCoordinatesFromAddress, calculateDistanceKm } = require('../db/geoHelpers');
 
 router.get('/', authenticateToken, (req, res) => {
     try {
@@ -250,22 +251,37 @@ router.get('/:orderId/route', authenticateToken, (req, res) => {
             SELECT shop_name, address FROM users WHERE role = 'DISTRIBUTOR' ORDER BY user_id ASC LIMIT 1
         `).get();
 
-        const originLat = process.env.WAREHOUSE_LAT ? Number(process.env.WAREHOUSE_LAT) : null;
-        const originLng = process.env.WAREHOUSE_LNG ? Number(process.env.WAREHOUSE_LNG) : null;
+        const warehouseFallback = resolveCoordinatesFromAddress(warehouse && warehouse.address, { lat: 16.8302, lng: 75.7100 });
+        const originLat = process.env.WAREHOUSE_LAT ? Number(process.env.WAREHOUSE_LAT) : warehouseFallback.lat;
+        const originLng = process.env.WAREHOUSE_LNG ? Number(process.env.WAREHOUSE_LNG) : warehouseFallback.lng;
+
+        const destFallback = resolveCoordinatesFromAddress(`${order.shop_name || ''} ${order.address || ''}`);
+        const destLat = order.latitude ?? destFallback.lat;
+        const destLng = order.longitude ?? destFallback.lng;
+        const hasVerifiedProofGps = order.latitude != null && order.longitude != null;
+
+        const distanceKmValue = calculateDistanceKm(originLat, originLng, destLat, destLng);
+        const distanceKm = distanceKmValue != null ? `${distanceKmValue} km` : 'N/A';
+        const estimatedTimeMin = distanceKmValue != null
+            ? `${Math.max(12, Math.round((distanceKmValue / 42) * 60))} mins`
+            : 'N/A';
 
         res.json({
             orderId,
             shopName: order.shop_name,
             address: order.address,
             phone: order.phone,
+            hasVerifiedProofGps,
+            distanceKm,
+            estimatedTimeMin,
             origin: {
                 lat: originLat,
                 lng: originLng,
                 label: (warehouse && (warehouse.shop_name || warehouse.address)) || 'Distributor Warehouse'
             },
             destination: {
-                lat: order.latitude ?? null,
-                lng: order.longitude ?? null,
+                lat: destLat,
+                lng: destLng,
                 label: order.shop_name || order.address
             }
         });
