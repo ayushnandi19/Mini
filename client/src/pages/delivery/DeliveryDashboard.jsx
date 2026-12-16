@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Truck, MapPin, KeyRound, CheckCircle, Navigation, ShieldCheck, RefreshCw, X } from 'lucide-react';
 import { api } from '../../services/api';
 import DeliveryRouteMap from '../../components/DeliveryRouteMap';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function DeliveryDashboard({ notify }) {
     const [deliveries, setDeliveries] = useState([]);
@@ -25,6 +26,19 @@ export default function DeliveryDashboard({ notify }) {
     useEffect(() => {
         loadDeliveries();
     }, []);
+
+    useEffect(() => {
+        if (!activeRoute) return;
+        const onKey = (e) => {
+            if (e.key === 'Escape') setActiveRoute(null);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [activeRoute]);
+
+    const assignedCount = deliveries.filter(d => d.delivery_status === 'ASSIGNED').length;
+    const inTransitCount = deliveries.filter(d => d.delivery_status === 'IN_TRANSIT').length;
+    const deliveredCount = deliveries.filter(d => d.delivery_status === 'DELIVERED').length;
 
     const handleStartDelivery = async (orderId) => {
         try {
@@ -125,6 +139,27 @@ export default function DeliveryDashboard({ notify }) {
                 </button>
             </div>
 
+            {!loading && deliveries.length > 0 && (
+                <div className="grid-4" style={{ marginBottom: '1.25rem' }}>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--warning)' }}>
+                        <div className="kpi-label"><span>Ready for Pickup</span></div>
+                        <div className="kpi-value">{assignedCount}</div>
+                    </div>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--info)' }}>
+                        <div className="kpi-label"><span>In Transit</span></div>
+                        <div className="kpi-value">{inTransitCount}</div>
+                    </div>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--success)' }}>
+                        <div className="kpi-label"><span>OTP Delivered</span></div>
+                        <div className="kpi-value">{deliveredCount}</div>
+                    </div>
+                    <div className="kpi-card" style={{ borderTop: '3px solid var(--accent)' }}>
+                        <div className="kpi-label"><span>Total Dispatches</span></div>
+                        <div className="kpi-value">{deliveries.length}</div>
+                    </div>
+                </div>
+            )}
+
             {loading ? (
                 <div className="card" style={{ textAlign: 'center', padding: '3.5rem', color: 'var(--ink-muted)' }}>
                     Loading assigned dispatches...
@@ -185,7 +220,7 @@ export default function DeliveryDashboard({ notify }) {
 
                                     <div style={{ textAlign: 'right' }}>
                                         <div className="mono" style={{ fontSize: '1.22rem', fontWeight: 700 }}>
-                                            ₹{Number(del.total_amount).toFixed(2)}
+                                            {formatCurrency(del.total_amount)}
                                         </div>
                                         <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: '0.45rem' }} onClick={() => viewRoute(del.order_id)}>
                                             <Navigation size={13} /> Route &amp; GPS
