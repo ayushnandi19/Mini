@@ -58,6 +58,9 @@ async function runUnitTests() {
     const hub = resolveCoordinatesFromAddress('Station Road, Hubli');
     const dist = calculateDistanceKm(vjp.lat, vjp.lng, hub.lat, hub.lng);
     assert(dist > 150 && dist < 210);
+    assert.strictEqual(calculateDistanceKm(vjp.lat, vjp.lng, vjp.lat, vjp.lng), 0);
+    const fallbackCoords = resolveCoordinatesFromAddress('Unknown Locality');
+    assert(typeof fallbackCoords.lat === 'number' && typeof fallbackCoords.lng === 'number');
 
     // FEFO Merge Sort & Allocation checks
     const sorted = mergeSortBatches([
