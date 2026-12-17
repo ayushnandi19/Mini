@@ -2,6 +2,7 @@ const assert = require('assert');
 const { FIFOOrderQueue } = require('../src/engines/dsa/fifoQueue');
 const { OTPManager } = require('../src/engines/dsa/otpManager');
 const { BatchMutexLockManager } = require('../src/engines/locks/mutex');
+const { allocateBatchesFEFO, mergeSortBatches } = require('../src/engines/dsa/fefoAllocation');
 const { resolveCoordinatesFromAddress, calculateDistanceKm } = require('../src/db/geoHelpers');
 
 async function runUnitTests() {
@@ -47,7 +48,28 @@ async function runUnitTests() {
     const dist = calculateDistanceKm(vjp.lat, vjp.lng, hub.lat, hub.lng);
     assert(dist > 150 && dist < 210);
 
-    console.log('[PASS] Engine unit tests (FIFOQueue, OTPManager, Mutex, GeoHelpers) passed.');
+    // FEFO Merge Sort & Allocation checks
+    const sorted = mergeSortBatches([
+        { batch_id: 2, expiry_date: '2028-12-01' },
+        { batch_id: 1, expiry_date: '2027-06-01' }
+    ]);
+    assert.deepStrictEqual(sorted.map(b => b.batch_id), [1, 2]);
+
+    const fefoOk = allocateBatchesFEFO([
+        { batch_id: 1, batch_no: 'OLD-EXP', expiry_date: '2020-01-01', qty_on_hand: 100, qty_reserved: 0 },
+        { batch_id: 2, batch_no: 'LATER', expiry_date: '2029-05-01', qty_on_hand: 30, qty_reserved: 5 },
+        { batch_id: 3, batch_no: 'SOONER', expiry_date: '2028-03-01', qty_on_hand: 20, qty_reserved: 5 }
+    ], 25);
+    assert.strictEqual(fefoOk.success, true);
+    assert.deepStrictEqual(fefoOk.allocations.map(a => [a.batch_no, a.quantity]), [['SOONER', 15], ['LATER', 10]]);
+
+    const fefoFail = allocateBatchesFEFO([
+        { batch_id: 3, batch_no: 'SOONER', expiry_date: '2028-03-01', qty_on_hand: 10, qty_reserved: 5 }
+    ], 10);
+    assert.strictEqual(fefoFail.success, false);
+    assert.strictEqual(fefoFail.totalAvailable, 5);
+
+    console.log('[PASS] Engine unit tests (FIFOQueue, OTPManager, Mutex, GeoHelpers, FEFO) passed.');
 }
 
 runUnitTests().catch(err => {
