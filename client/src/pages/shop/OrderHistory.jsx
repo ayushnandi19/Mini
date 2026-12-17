@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Package, RotateCcw, MessageSquare, ChevronDown, ChevronUp, Layers, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api';
-import { formatCurrency, formatTime, pluralize } from '../../utils/formatters';
+import { formatCurrency, formatShortDateTime, formatTime, pluralize } from '../../utils/formatters';
 
 export default function OrderHistory({ onReorderLoaded, notify }) {
     const [orders, setOrders] = useState([]);
@@ -168,7 +168,7 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
                                                 <span className="badge badge-mono badge-secondary">{order.payment_mode}</span>
                                             </div>
                                             <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
-                                                {new Date(order.order_date).toLocaleString()} • {pluralize(order.total_items, 'line item')}
+                                                {formatShortDateTime(order.order_date)} • {pluralize(order.total_items, 'line item')}
                                             </div>
                                         </div>
                                     </button>
