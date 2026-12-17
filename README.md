@@ -33,7 +33,7 @@
 npm run seed          # Populates SQLite DB with Marg ERP medicines, batches & users
 npm start             # Starts Express backend (:5000) and Vite frontend (:5173) concurrently
 npm test              # Runs API & lifecycle integration suite
-npm run test:engines  # Runs unit tests for FIFO queue, OTP manager, mutex & geo helpers
+npm run test:engines  # Runs unit tests for FIFO queue, FEFO allocation, OTP manager, mutex & geo helpers
 npm run test:gate3    # Runs 24 mandatory Gate 3 tests across all 4 engines
 npm run build         # Builds production client bundle
 ```
