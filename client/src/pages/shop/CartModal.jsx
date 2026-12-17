@@ -61,7 +61,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
         if (paymentMode === 'CREDIT' && creditInfo) {
             const availableCredit = creditInfo.credit_limit - creditInfo.credit_used;
             if (subtotal > availableCredit) {
-                setError(`Order total (₹${subtotal.toFixed(2)}) exceeds available credit (₹${availableCredit.toFixed(2)}).`);
+                setError(`Order total (${formatCurrency(subtotal)}) exceeds available credit (${formatCurrency(availableCredit)}).`);
                 return;
             }
         }
@@ -259,7 +259,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
                                 <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>Total Order Payable</span>
                                 <span className="mono" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent)' }}>
-                                    ₹{subtotal.toFixed(2)}
+                                    {formatCurrency(subtotal)}
                                 </span>
                             </div>
 
@@ -271,7 +271,7 @@ export default function CartModal({ isOpen, onClose, cart, setCart, onOrderPlace
                                 disabled={submitting}
                             >
                                 <Lock size={15} />
-                                {submitting ? 'Acquiring Batch Locks & Committing...' : `Confirm & Place Order (₹${subtotal.toFixed(2)})`}
+                                {submitting ? 'Acquiring Batch Locks & Committing...' : `Confirm & Place Order (${formatCurrency(subtotal)})`}
                             </button>
                         </div>
                     </>
