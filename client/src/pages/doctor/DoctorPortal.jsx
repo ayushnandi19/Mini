@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Stethoscope, CheckCircle, XCircle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { api } from '../../services/api';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatTime } from '../../utils/formatters';
 
 export default function DoctorPortal({ notify }) {
     const [prescriptions, setPrescriptions] = useState([]);
@@ -231,7 +231,7 @@ export default function DoctorPortal({ notify }) {
                             ) : (
                                 <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', textAlign: 'right' }}>
                                     Cleared: <strong>{p.prescription_status}</strong> •{' '}
-                                    {p.verified_at ? new Date(p.verified_at).toLocaleTimeString() : 'Recorded'}
+                                    {p.verified_at ? formatTime(p.verified_at) : 'Recorded'}
                                 </div>
                             )}
                         </article>
