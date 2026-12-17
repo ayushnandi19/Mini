@@ -15,6 +15,7 @@ import {
     IndianRupee
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { formatCurrency } from '../../utils/formatters';
 
 const INV_PAGE_SIZE = 15;
 
@@ -261,7 +262,7 @@ export default function DistributorDashboard({ initialSubTab = 'inventory', noti
                             <span>Total Order Volume</span>
                             <IndianRupee size={14} color="var(--purple)" />
                         </div>
-                        <div className="kpi-value">₹{Number(stats.totalRevenue).toFixed(2)}</div>
+                        <div className="kpi-value">{formatCurrency(stats.totalRevenue)}</div>
                         <div className="kpi-meta">Cumulative invoiced sales</div>
                     </div>
                 </div>
@@ -381,7 +382,7 @@ export default function DistributorDashboard({ initialSubTab = 'inventory', noti
                                                     {med.generic_name && med.generic_name.trim().toLowerCase() !== med.name.trim().toLowerCase() && (
                                                         <>{med.generic_name} • </>
                                                     )}
-                                                    Rate: <strong className="mono">₹{Number(med.unit_price).toFixed(2)}</strong> • Reorder Level: <strong className="mono">{med.reorder_level}</strong>
+                                                    Rate: <strong className="mono">{formatCurrency(med.unit_price)}</strong> • Reorder Level: <strong className="mono">{med.reorder_level}</strong>
                                                 </div>
                                             </div>
 
@@ -547,7 +548,7 @@ export default function DistributorDashboard({ initialSubTab = 'inventory', noti
                                             </td>
                                             <td className="mono" style={{ fontSize: '0.78rem' }}>{new Date(o.order_date).toLocaleString()}</td>
                                             <td>
-                                                <strong className="mono">₹{Number(o.total_amount).toFixed(2)}</strong>
+                                                <strong className="mono">{formatCurrency(o.total_amount)}</strong>
                                                 <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>{o.payment_mode}</div>
                                             </td>
                                             <td>
