@@ -13,6 +13,7 @@ import {
     CreditCard
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { formatCurrency } from '../../utils/formatters';
 
 const PAGE_SIZE = 24;
 
@@ -168,7 +169,7 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, initi
                                 Approved Credit Facility
                             </div>
                             <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                                ₹{availableCredit.toFixed(2)}
+                                {formatCurrency(availableCredit)}
                                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', color: 'var(--ink-muted)', fontWeight: 500, marginLeft: '0.35rem' }}>
                                     available
                                 </span>
@@ -309,7 +310,7 @@ export default function ShopCatalog({ cart, setCart, openCart, creditInfo, initi
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '0.8rem', gap: '0.5rem' }}>
                                             <div>
                                                 <div className="mono" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                                                    ₹{Number(med.unit_price).toFixed(2)}
+                                                    {formatCurrency(med.unit_price)}
                                                 </div>
                                                 <div style={{ fontSize: '0.72rem', color: 'var(--ink-faint)' }}>per strip / pack</div>
                                             </div>
