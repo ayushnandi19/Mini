@@ -81,6 +81,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                             <button
                                 type="button"
                                 className={`nav-tab ${activeTab === 'distributor-inventory' || activeTab === 'distributor' ? 'active' : ''}`}
+                                aria-current={activeTab === 'distributor-inventory' || activeTab === 'distributor' ? 'page' : undefined}
                                 onClick={() => setActiveTab('distributor-inventory')}
                             >
                                 <Layers size={15} /> Inventory & Lots
@@ -88,6 +89,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                             <button
                                 type="button"
                                 className={`nav-tab ${activeTab === 'distributor-orders' ? 'active' : ''}`}
+                                aria-current={activeTab === 'distributor-orders' ? 'page' : undefined}
                                 onClick={() => setActiveTab('distributor-orders')}
                             >
                                 <Package size={15} /> Dispatch Queue
@@ -95,6 +97,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                             <button
                                 type="button"
                                 className={`nav-tab ${activeTab === 'distributor-ledger' ? 'active' : ''}`}
+                                aria-current={activeTab === 'distributor-ledger' ? 'page' : undefined}
                                 onClick={() => setActiveTab('distributor-ledger')}
                             >
                                 <BarChart3 size={15} /> Audit Ledger
@@ -106,6 +109,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                         <button
                             type="button"
                             className={`nav-tab ${activeTab === 'doctor' ? 'active' : ''}`}
+                            aria-current={activeTab === 'doctor' ? 'page' : undefined}
                             onClick={() => setActiveTab('doctor')}
                         >
                             <Stethoscope size={15} /> Rx Clearance Desk
@@ -116,6 +120,7 @@ export default function Navbar({ user, onLogout, activeTab, setActiveTab, cartCo
                         <button
                             type="button"
                             className={`nav-tab ${activeTab === 'delivery' ? 'active' : ''}`}
+                            aria-current={activeTab === 'delivery' ? 'page' : undefined}
                             onClick={() => setActiveTab('delivery')}
                         >
                             <Truck size={15} /> Deliveries & OTP Proof
