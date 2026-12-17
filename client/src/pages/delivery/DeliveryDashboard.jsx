@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Truck, MapPin, KeyRound, CheckCircle, Navigation, ShieldCheck, RefreshCw, X } from 'lucide-react';
 import { api } from '../../services/api';
 import DeliveryRouteMap from '../../components/DeliveryRouteMap';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatTime } from '../../utils/formatters';
 
 export default function DeliveryDashboard({ notify }) {
     const [deliveries, setDeliveries] = useState([]);
@@ -241,7 +241,7 @@ export default function DeliveryDashboard({ notify }) {
                                     {isDelivered ? (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--success)', fontWeight: 600, fontSize: '0.85rem' }}>
                                             <CheckCircle size={17} /> Delivery Completed &amp; Proof-of-Delivery logged at{' '}
-                                            <span className="mono">{new Date(del.delivered_at).toLocaleTimeString()}</span>
+                                            <span className="mono">{formatTime(del.delivered_at)}</span>
                                         </div>
                                     ) : (
                                         <>
