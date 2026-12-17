@@ -37,11 +37,22 @@ async function runUnitTests() {
 
     const mutex = new BatchMutexLockManager();
     let counter = 0;
+    const lockOrder = [];
     await Promise.all([
-        mutex.withLocks([10, 2], async () => { counter += 1; }),
-        mutex.withLocks([2, 10], async () => { counter += 1; })
+        mutex.withLocks([10, 2], async () => {
+            lockOrder.push('first-start');
+            await new Promise(r => setTimeout(r, 15));
+            counter += 1;
+            lockOrder.push('first-end');
+        }),
+        mutex.withLocks([2, 10], async () => {
+            lockOrder.push('second-start');
+            counter += 1;
+            lockOrder.push('second-end');
+        })
     ]);
     assert.strictEqual(counter, 2);
+    assert.deepStrictEqual(lockOrder, ['first-start', 'first-end', 'second-start', 'second-end']);
 
     const vjp = resolveCoordinatesFromAddress('Kamankhan Bazar Road, Vijayapur');
     const hub = resolveCoordinatesFromAddress('Station Road, Hubli');
