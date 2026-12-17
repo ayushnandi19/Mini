@@ -287,16 +287,16 @@ export default function Login({ onLoginSuccess, sessionMessage = '' }) {
                                 Instant Evaluation Profiles (1-Click Sign In)
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.55rem' }}>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => quickLogin('shop@citypharma.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
+                                <button type="button" className="btn btn-outline btn-sm" aria-label="Quick sign in as Shop Owner" onClick={() => quickLogin('shop@citypharma.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
                                     <Store size={14} color="#0d7a6f" /> Shop Owner
                                 </button>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => quickLogin('distributor@medix.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
+                                <button type="button" className="btn btn-outline btn-sm" aria-label="Quick sign in as Distributor" onClick={() => quickLogin('distributor@medix.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
                                     <ShieldCheck size={14} color="#b45309" /> Distributor
                                 </button>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => quickLogin('delivery@express.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
+                                <button type="button" className="btn btn-outline btn-sm" aria-label="Quick sign in as Delivery Agent" onClick={() => quickLogin('delivery@express.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
                                     <Truck size={14} color="#0369a1" /> Delivery Agent
                                 </button>
-                                <button type="button" className="btn btn-outline btn-sm" onClick={() => quickLogin('doctor@apollo.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
+                                <button type="button" className="btn btn-outline btn-sm" aria-label="Quick sign in as Doctor" onClick={() => quickLogin('doctor@apollo.com')} disabled={loading} style={{ justifyContent: 'flex-start' }}>
                                     <Stethoscope size={14} color="#6d28d9" /> Doctor
                                 </button>
                             </div>
