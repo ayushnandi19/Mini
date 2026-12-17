@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Package, RotateCcw, MessageSquare, ChevronDown, ChevronUp, Layers, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api';
+import { formatCurrency, formatTime, pluralize } from '../../utils/formatters';
 
 export default function OrderHistory({ onReorderLoaded, notify }) {
     const [orders, setOrders] = useState([]);
@@ -167,7 +168,7 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
                                                 <span className="badge badge-mono badge-secondary">{order.payment_mode}</span>
                                             </div>
                                             <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
-                                                {new Date(order.order_date).toLocaleString()} • {order.total_items} {order.total_items === 1 ? 'line item' : 'line items'}
+                                                {new Date(order.order_date).toLocaleString()} • {pluralize(order.total_items, 'line item')}
                                             </div>
                                         </div>
                                     </button>
@@ -175,7 +176,7 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
                                         <div style={{ textAlign: 'right' }}>
                                             <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
-                                                ₹{Number(order.total_amount).toFixed(2)}
+                                                {formatCurrency(order.total_amount)}
                                             </div>
                                             {order.prescription_status !== 'NONE' && (
                                                 <div className="mono" style={{ fontSize: '0.7rem', color: order.prescription_status === 'VERIFIED' ? 'var(--success)' : 'var(--warning)' }}>
@@ -250,20 +251,20 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
                                                                 )}
                                                             </td>
                                                             <td className="mono">{it.quantity}</td>
-                                                            <td className="mono">₹{Number(it.unit_price).toFixed(2)}</td>
+                                                            <td className="mono">{formatCurrency(it.unit_price)}</td>
                                                             <td>
                                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                                                                     {it.allocations && it.allocations.map(al => (
                                                                         <div key={al.reservation_id} style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', fontSize: '0.78rem' }}>
                                                                             <span className="badge badge-mono badge-primary">{al.batch_no}</span>
                                                                             <span className="mono" style={{ color: 'var(--ink-muted)' }}>
-                                                                                {al.quantity} {al.quantity === 1 ? 'unit' : 'units'} • exp {al.expiry_date}
+                                                                                {pluralize(al.quantity, 'unit')} • exp {al.expiry_date}
                                                                             </span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             </td>
-                                                            <td><strong className="mono">₹{Number(it.subtotal).toFixed(2)}</strong></td>
+                                                            <td><strong className="mono">{formatCurrency(it.subtotal)}</strong></td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
@@ -294,7 +295,7 @@ export default function OrderHistory({ onReorderLoaded, notify }) {
                                                                 <strong className="mono">[{sms.stage}]</strong> {sms.message}
                                                             </span>
                                                             <span className="mono" style={{ color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
-                                                                {new Date(sms.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                                {formatTime(sms.sent_at)}
                                                             </span>
                                                         </div>
                                                     ))}
